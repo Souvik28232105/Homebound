@@ -1,0 +1,171 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    .detail-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+    }
+    .status-badge {
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 999px;
+    }
+    .status-confirmed { background: #dcfce7; color: #166534; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-completed { background: #dbeafe; color: #1e40af; }
+    .info-row {
+        padding: 1rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #6b7280; font-size: 0.875rem; font-weight: 500; }
+    .info-value { color: #1f2937; font-weight: 600; }
+</style>
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <a href="/dashboard" class="btn btn-outline-secondary btn-sm mb-2">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back to Dashboard
+                    </a>
+                    <h1 class="mb-1"><i class="fa-solid fa-receipt text-danger me-2"></i>Booking Details</h1>
+                    <p class="text-muted mb-0">Booking #<%= booking._id.toString().slice(-8).toUpperCase() %></p>
+                </div>
+                <span class="status-badge status-<%= booking.status || 'confirmed' %>">
+                    <i class="fa-solid fa-circle me-1 fa-xs"></i><%= (booking.status || 'confirmed').charAt(0).toUpperCase() + (booking.status || 'confirmed').slice(1) %>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Booking Info -->
+        <div class="col-xl-8">
+            <div class="card detail-card">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="mb-0"><i class="fa-solid fa-info-circle text-info me-2"></i>Booking Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-row">
+                                <div class="info-label">Check-in</div>
+                                <div class="info-value"><%= booking.checkIn ? new Date(booking.checkIn).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A' %></div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Check-out</div>
+                                <div class="info-value"><%= booking.checkOut ? new Date(booking.checkOut).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A' %></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-row">
+                                <div class="info-label">Nights</div>
+                                <div class="info-value">
+                                    <% if(booking.checkIn && booking.checkOut) { %>
+                                        <%= Math.ceil((new Date(booking.checkOut) - new Date(booking.checkIn)) / (1000 * 60 * 60 * 24)) %> nights
+                                    <% } else { %>N/A<% } %>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Guests</div>
+                                <div class="info-value"><%= booking.guests || 1 %></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listing Info -->
+            <div class="card detail-card mt-4">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="mb-0"><i class="fa-solid fa-home text-danger me-2"></i>Listing Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <img src="<%= booking.listing?.image?.url || 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>" class="img-fluid rounded" alt="<%= booking.listing?.title %>">
+                        </div>
+                        <div class="col-md-8">
+                            <h5><%= booking.listing?.title %></h5>
+                            <p class="text-muted mb-2">
+                                <i class="fa-solid fa-location-dot me-1"></i><%= booking.listing?.location %>, <%= booking.listing?.country %>
+                            </p>
+                            <p class="text-danger fw-bold fs-5 mb-0">₹<%= (booking.listing?.price || 0).toLocaleString("en-IN") %> <span class="fw-normal text-muted small">/ night</span></p>
+                            <a href="/listings/<%= booking.listing?._id %>" class="btn btn-sm btn-outline-primary mt-2">View Listing</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guest Info -->
+            <div class="card detail-card mt-4">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="mb-0"><i class="fa-solid fa-user text-success me-2"></i>Guest Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-row">
+                                <div class="info-label">Name</div>
+                                <div class="info-value"><%= booking.user?.username || 'N/A' %></div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Email</div>
+                                <div class="info-value"><%= booking.user?.email || 'N/A' %></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-row">
+                                <div class="info-label">Booking Date</div>
+                                <div class="info-value"><%= booking.createdAt ? new Date(booking.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A' %></div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Booking ID</div>
+                                <div class="info-value font-monospace small"><%= booking._id %></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Summary -->
+        <div class="col-xl-4">
+            <div class="card detail-card sticky-top" style="top: 2rem;">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="mb-0"><i class="fa-solid fa-calculator text-warning me-2"></i>Price Summary</h5>
+                </div>
+                <div class="card-body">
+                    <%
+                        const nights = booking.checkIn && booking.checkOut
+                            ? Math.ceil((new Date(booking.checkOut) - new Date(booking.checkIn)) / (1000 * 60 * 60 * 24))
+                            : 0;
+                        const basePrice = (booking.listing?.price || 0) * nights;
+                        const gstAmount = Math.round(basePrice * 0.18);
+                        const totalPrice = basePrice + gstAmount;
+                    %>
+                    <div class="info-row d-flex justify-content-between">
+                        <span><%= nights %> night<%= nights !== 1 ? 's' : '' %> × ₹<%= (booking.listing?.price || 0).toLocaleString("en-IN") %></span>
+                        <span class="fw-medium">₹<%= basePrice.toLocaleString("en-IN") %></span>
+                    </div>
+                    <div class="info-row d-flex justify-content-between">
+                        <span class="text-muted">GST (18%)</span>
+                        <span class="fw-medium text-muted">₹<%= gstAmount.toLocaleString("en-IN") %></span>
+                    </div>
+                    <hr class="my-2">
+                    <div class="info-row d-flex justify-content-between fs-5">
+                        <span class="fw-bold">Total</span>
+                        <span class="fw-bold text-danger">₹<%= totalPrice.toLocaleString("en-IN") %></span>
+                    </div>
+                    <p class="text-muted small mt-3 mb-0">Amount received: <b class="text-success">₹<%= (booking.totalPrice || 0).toLocaleString("en-IN") %></b></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

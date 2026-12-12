@@ -1,0 +1,550 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    .nav-tabs-custom .nav-link {
+        color: #6b7280;
+        font-weight: 500;
+        border: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        padding: 1rem 1.5rem;
+    }
+    .nav-tabs-custom .nav-link.active {
+        color: #fe424d;
+        border-bottom-color: #fe424d;
+        background: transparent;
+    }
+    .nav-tabs-custom .nav-link:hover:not(.active) {
+        color: #374151;
+        background: #f9fafb;
+    }
+    .rule-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        transition: all 0.2s ease;
+    }
+    .rule-card:hover {
+        border-color: #d1d5db;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .blocked-date-item {
+        border-left: 3px solid #fe424d;
+    }
+    .pricing-rule-item {
+        border-left: 3px solid #f59e0b;
+    }
+    .minstay-rule-item {
+        border-left: 3px solid #3b82f6;
+    }
+    .form-section {
+        background: #fafafa;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+    }
+    .day-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 600;
+        background: #e5e7eb;
+        color: #374151;
+    }
+    .day-badge.active {
+        background: #fe424d;
+        color: white;
+    }
+    .calendar-day {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .calendar-day:hover { background: #f3f4f6; }
+    .calendar-day.blocked { background: #fee2e2; color: #dc2626; }
+    .calendar-day.booked { background: #dbeafe; color: #2563eb; }
+    .calendar-day.pricing { background: #fef3c7; color: #d97706; }
+    .calendar-day.today { border: 2px solid #fe424d; }
+    .settings-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+</style>
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <a href="/dashboard" class="btn btn-outline-secondary btn-sm mb-2">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back to Dashboard
+                    </a>
+                    <h1 class="mb-1"><i class="fa-solid fa-calendar-days text-danger me-2"></i>Availability Manager</h1>
+                    <p class="text-muted mb-0"><%= listing.title %></p>
+                </div>
+                <a href="/listings/<%= listing._id %>" class="btn btn-outline-primary">
+                    <i class="fa-solid fa-eye me-1"></i>View Listing
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav Tabs -->
+    <ul class="nav nav-tabs nav-tabs-custom mb-4" id="availabilityTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="blocked-tab" data-bs-toggle="tab" data-bs-target="#blocked" type="button" role="tab">
+                <i class="fa-solid fa-ban me-1"></i>Blocked Dates
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pricing-tab" data-bs-toggle="tab" data-bs-target="#pricing" type="button" role="tab">
+                <i class="fa-solid fa-tags me-1"></i>Seasonal Pricing
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="minstay-tab" data-bs-toggle="tab" data-bs-target="#minstay" type="button" role="tab">
+                <i class="fa-solid fa-clock me-1"></i>Min Stay Rules
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">
+                <i class="fa-solid fa-gear me-1"></i>Settings
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="availabilityTabContent">
+        <!-- BLOCKED DATES TAB -->
+        <div class="tab-pane fade show active" id="blocked" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Calendar Preview -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fa-solid fa-calendar text-danger me-2"></i>Calendar Overview</h5>
+                            <div class="d-flex gap-2 small">
+                                <span><i class="fa-solid fa-square text-danger me-1"></i>Blocked</span>
+                                <span><i class="fa-solid fa-square text-primary me-1"></i>Booked</span>
+                                <span><i class="fa-solid fa-square text-warning me-1"></i>Pricing</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="availabilityCalendar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Existing Blocked Dates List -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fa-solid fa-list me-2"></i>Blocked Periods</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <% if(availability.blockedDates && availability.blockedDates.length > 0) { %>
+                                <div class="list-group list-group-flush">
+                                    <% availability.blockedDates.forEach(blocked => { %>
+                                        <div class="list-group-item blocked-date-item px-4 py-3">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-medium">
+                                                        <%= new Date(blocked.startDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) %> –
+                                                        <%= new Date(blocked.endDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        <span class="badge bg-secondary bg-opacity-10 text-secondary"><%= blocked.reason %></span>
+                                                        <% if(blocked.note) { %> · <%= blocked.note %><% } %>
+                                                    </small>
+                                                </div>
+                                                <form action="/listings/<%= listing._id %>/availability/blocked/<%= blocked._id %>?_method=DELETE" method="POST" class="ms-3" onsubmit="return confirm('Remove this blocked period?')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="p-4 text-center text-muted">
+                                    <i class="fa-regular fa-calendar-xmark fa-2x mb-2"></i>
+                                    <p class="mb-0">No blocked dates</p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <!-- Add Blocked Date Form -->
+                    <div class="card border-0 shadow-sm sticky-top" style="top: 2rem;">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="fa-solid fa-plus text-success me-2"></i>Block New Dates</h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="/listings/<%= listing._id %>/availability/blocked" method="POST" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="startDate" class="form-control" required min="<%= new Date().toISOString().split('T')[0] %>">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="endDate" class="form-control" required min="<%= new Date().toISOString().split('T')[0] %>">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Reason</label>
+                                    <select name="reason" class="form-select">
+                                        <option value="personal">Personal Use</option>
+                                        <option value="maintenance">Maintenance</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Note (optional)</label>
+                                    <textarea name="note" class="form-control" rows="2" placeholder="e.g., Family vacation, Repairs..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-ban me-1"></i>Block Dates</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEASONAL PRICING TAB -->
+        <div class="tab-pane fade" id="pricing" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fa-solid fa-tags text-warning me-2"></i>Seasonal Pricing Rules</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <% if(availability.pricingRules && availability.pricingRules.length > 0) { %>
+                                <div class="list-group list-group-flush">
+                                    <% availability.pricingRules.forEach(rule => { %>
+                                        <div class="list-group-item pricing-rule-item px-4 py-3">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-medium"><%= rule.name %></div>
+                                                    <small class="text-muted">
+                                                        <%= new Date(rule.startDate).toLocaleDateString() %> – <%= new Date(rule.endDate).toLocaleDateString() %>
+                                                        · <%= rule.adjustmentType === 'percentage' ? '+' + rule.adjustmentValue + '%' : '₹' + rule.adjustmentValue + ' per night' %>
+                                                        <% if(rule.daysOfWeek && rule.daysOfWeek.length > 0) { %>
+                                                            · Days: <%= rule.daysOfWeek.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ') %>
+                                                        <% } %>
+                                                        <% if(!rule.isActive) { %> · <span class="badge bg-secondary">Inactive</span> <% } %>
+                                                    </small>
+                                                </div>
+                                                <form action="/listings/<%= listing._id %>/availability/pricing/<%= rule._id %>?_method=DELETE" method="POST" class="ms-3" onsubmit="return confirm('Delete this pricing rule?')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="p-4 text-center text-muted">
+                                    <i class="fa-regular fa-tag fa-2x mb-2"></i>
+                                    <p class="mb-0">No pricing rules</p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm sticky-top" style="top: 2rem;">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="fa-solid fa-plus text-success me-2"></i>Add Pricing Rule</h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="/listings/<%= listing._id %>/availability/pricing" method="POST" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label">Rule Name</label>
+                                    <input type="text" name="name" class="form-control" placeholder="e.g., Peak Season, Weekend Premium" required>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date" name="startDate" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date" name="endDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Type</label>
+                                        <select name="adjustmentType" class="form-select" required>
+                                            <option value="percentage">Percentage %</option>
+                                            <option value="fixed">Fixed Amount ₹</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Value</label>
+                                        <input type="number" name="adjustmentValue" class="form-control" placeholder="e.g., 20 or 500" required min="0" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Days of Week (optional)</label>
+                                    <div class="d-flex gap-1 flex-wrap" id="pricingDays">
+                                        <% ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach((day, i) => { %>
+                                            <button type="button" class="day-badge" data-day="<%= i %>" onclick="toggleDay(this, 'pricing')"><%= day %></button>
+                                        <% }) %>
+                                    </div>
+                                    <input type="hidden" name="daysOfWeek" id="pricingDaysInput" value="">
+                                    <small class="text-muted">Leave empty for all days</small>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 text-dark fw-bold"><i class="fa-solid fa-tag me-1"></i>Add Rule</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MIN STAY RULES TAB -->
+        <div class="tab-pane fade" id="minstay" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fa-solid fa-clock text-info me-2"></i>Minimum Stay Rules</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <% if(availability.minStayRules && availability.minStayRules.length > 0) { %>
+                                <div class="list-group list-group-flush">
+                                    <% availability.minStayRules.forEach(rule => { %>
+                                        <div class="list-group-item minstay-rule-item px-4 py-3">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-medium"><%= rule.name %></div>
+                                                    <small class="text-muted">
+                                                        <%= new Date(rule.startDate).toLocaleDateString() %> – <%= new Date(rule.endDate).toLocaleDateString() %>
+                                                        · Min <%= rule.minNights %> night<%= rule.minNights !== 1 ? 's' : '' %>
+                                                        <% if(rule.daysOfWeek && rule.daysOfWeek.length > 0) { %>
+                                                            · Days: <%= rule.daysOfWeek.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ') %>
+                                                        <% } %>
+                                                        <% if(!rule.isActive) { %> · <span class="badge bg-secondary">Inactive</span> <% } %>
+                                                    </small>
+                                                </div>
+                                                <form action="/listings/<%= listing._id %>/availability/min-stay/<%= rule._id %>?_method=DELETE" method="POST" class="ms-3" onsubmit="return confirm('Delete this minimum stay rule?')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="p-4 text-center text-muted">
+                                    <i class="fa-regular fa-clock fa-2x mb-2"></i>
+                                    <p class="mb-0">No minimum stay rules</p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm sticky-top" style="top: 2rem;">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="fa-solid fa-plus text-success me-2"></i>Add Min Stay Rule</h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="/listings/<%= listing._id %>/availability/min-stay" method="POST" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label">Rule Name</label>
+                                    <input type="text" name="name" class="form-control" placeholder="e.g., Holiday Minimum, Weekend Min Stay" required>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date" name="startDate" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date" name="endDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Minimum Nights</label>
+                                    <input type="number" name="minNights" class="form-control" min="1" max="30" value="2" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Days of Week (optional)</label>
+                                    <div class="d-flex gap-1 flex-wrap" id="minstayDays">
+                                        <% ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach((day, i) => { %>
+                                            <button type="button" class="day-badge" data-day="<%= i %>" onclick="toggleDay(this, 'minstay')"><%= day %></button>
+                                        <% }) %>
+                                    </div>
+                                    <input type="hidden" name="daysOfWeek" id="minstayDaysInput" value="">
+                                    <small class="text-muted">Leave empty for all days</small>
+                                </div>
+                                <button type="submit" class="btn btn-info w-100 text-white fw-bold"><i class="fa-solid fa-clock me-1"></i>Add Rule</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div class="tab-pane fade" id="settings" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-6 mx-auto">
+                    <div class="card settings-card">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="fa-solid fa-gear text-secondary me-2"></i>General Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="/listings/<%= listing._id %>/availability/settings" method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label">Check-in Time</label>
+                                    <input type="time" name="checkInTime" class="form-control" value="<%= availability.checkInTime || '15:00' %>">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Check-out Time</label>
+                                    <input type="time" name="checkOutTime" class="form-control" value="<%= availability.checkOutTime || '11:00' %>">
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Max Advance Booking (days)</label>
+                                        <input type="number" name="maxAdvanceBookingDays" class="form-control" min="1" max="730" value="<%= availability.maxAdvanceBookingDays || 365 %>">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Min Advance Booking (days)</label>
+                                        <input type="number" name="minAdvanceBookingDays" class="form-control" min="0" max="30" value="<%= availability.minAdvanceBookingDays || 0 %>">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-save me-1"></i>Save Settings</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Current Bookings Reference -->
+                    <div class="card settings-card mt-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0"><i class="fa-solid fa-calendar-check text-primary me-2"></i>Current Bookings (Reference)</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <% if(bookings && bookings.length > 0) { %>
+                                <div class="list-group list-group-flush">
+                                    <% bookings.forEach(booking => { %>
+                                        <div class="list-group-item px-4 py-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <div class="fw-medium"><%= new Date(booking.checkIn).toLocaleDateString() %> – <%= new Date(booking.checkOut).toLocaleDateString() %></div>
+                                                    <small class="text-muted"><%= booking.status || 'confirmed' %></small>
+                                                </div>
+                                                <span class="badge bg-primary bg-opacity-10 text-primary">
+                                                    <%= Math.ceil((new Date(booking.checkOut) - new Date(booking.checkIn)) / (1000*60*60*24)) %> nights
+                                                </span>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="p-4 text-center text-muted">
+                                    <p class="mb-0">No current bookings</p>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Day toggle functionality
+    function toggleDay(btn, type) {
+        btn.classList.toggle('active');
+        const inputId = type === 'pricing' ? 'pricingDaysInput' : 'minstayDaysInput';
+        const input = document.getElementById(inputId);
+        const selected = Array.from(document.querySelectorAll(`#${type}Days .day-badge.active`))
+            .map(btn => btn.dataset.day)
+            .join(',');
+        input.value = selected;
+    }
+
+    // Simple Calendar Rendering
+    function renderCalendar() {
+        const container = document.getElementById('availabilityCalendar');
+        if (!container) return;
+
+        const today = new Date();
+        const blockedDates = <%- JSON.stringify(availability.blockedDates || []) %>;
+        const bookings = <%- JSON.stringify(bookings || []) %>;
+        const pricingRules = <%- JSON.stringify(availability.pricingRules || []) %>;
+
+        // Show current month and next 2 months
+        let html = '';
+        for (let m = 0; m < 3; m++) {
+            const date = new Date(today.getFullYear(), today.getMonth() + m, 1);
+            const monthName = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+            const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+            const firstDay = date.getDay();
+
+            html += `<div class="mb-4">
+                <h6 class="mb-3 fw-semibold">${monthName}</h6>
+                <div class="d-grid gap-1" style="grid-template-columns: repeat(7, 1fr);">
+                    ${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="text-center text-muted small fw-bold py-2">${d}</div>`).join('')}
+                    ${Array(firstDay).fill('<div></div>').join('')}
+                    ${Array.from({length: daysInMonth}, (_, i) => {
+                        const day = i + 1;
+                        const dayDate = new Date(date.getFullYear(), date.getMonth(), day);
+                        const dayStr = dayDate.toISOString().split('T')[0];
+
+                        let classes = 'calendar-day';
+                        let title = '';
+
+                        // Check blocked
+                        const isBlocked = blockedDates.some(b => {
+                            const start = new Date(b.startDate);
+                            const end = new Date(b.endDate);
+                            return dayDate >= start && dayDate <= end;
+                        });
+                        if (isBlocked) { classes += ' blocked'; title += 'Blocked\\n'; }
+
+                        // Check booked
+                        const isBooked = bookings.some(b => {
+                            const start = new Date(b.checkIn);
+                            const end = new Date(b.checkOut);
+                            return dayDate >= start && dayDate < end; // check-out day not included
+                        });
+                        if (isBooked) { classes += ' booked'; title += 'Booked\\n'; }
+
+                        // Check pricing
+                        const hasPricing = pricingRules.some(r => {
+                            if (!r.isActive) return false;
+                            const start = new Date(r.startDate);
+                            const end = new Date(r.endDate);
+                            return dayDate >= start && dayDate <= end &&
+                                (r.daysOfWeek.length === 0 || r.daysOfWeek.includes(dayDate.getDay()));
+                        });
+                        if (hasPricing) { classes += ' pricing'; title += 'Special Pricing\\n'; }
+
+                        // Today
+                        if (dayDate.toDateString() === today.toDateString()) { classes += ' today'; }
+
+                        return `<div class="${classes}" title="${title}" style="cursor:help;">${day}</div>`;
+                    }).join('')}
+                </div>
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', renderCalendar);
+</script>

@@ -1,14 +1,21 @@
-<footer>
-    <div class="f-info">
-        <div class="f-info-socials">
-            <i class="fa-brands fa-square-facebook"></i>
-            <i class="fa-brands fa-square-instagram"></i>
-            <i class="fa-brands fa-linkedin"></i>
-        </div>
-        <div class="f-info-brand">&copy; HomeBound Private Limited</div>
-        <div class="f-info-links">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
+<footer class="hb-footer">
+    <div class="container">
+        <div class="row align-items-center gy-3 text-center text-md-start">
+            <div class="col-md-4">
+                <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+                    <span class="homebound-mark" style="width: 2rem; height: 2rem; font-size: 1rem; border-radius: 8px;">H</span>
+                    <span class="fw-bold" style="color: var(--hb-text);">HomeBound</span>
+                </div>
+                <p class="small mb-0 mt-1">Stay. Explore. Belong. Curated stays around the world.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <span class="small">&copy; <%= new Date().getFullYear() %> HomeBound Private Limited</span>
+            </div>
+            <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-end gap-3 fs-5">
+                <a href="/listings" aria-label="Facebook"><i class="fa-brands fa-square-facebook"></i></a>
+                <a href="/listings" aria-label="Instagram"><i class="fa-brands fa-square-instagram"></i></a>
+                <a href="/listings" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
         </div>
     </div>
 </footer>

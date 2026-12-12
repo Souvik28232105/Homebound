@@ -20,9 +20,10 @@
         const listingDataElement = document.getElementById("listing-data");
         let listing = {};
 
-        if (listingDataElement && listingDataElement.dataset.listing) {
+        if (listingDataElement) {
             try {
-                listing = JSON.parse(listingDataElement.dataset.listing);
+                const raw = listingDataElement.dataset.listing || listingDataElement.textContent || "{}";
+                listing = JSON.parse(raw);
             } catch (e) {
                 console.error("Error parsing listing data:", e);
             }

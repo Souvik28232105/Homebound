@@ -1,5 +1,6 @@
 const Listing = require("../models/listing");
 const { cloudinary, useCloudinary } = require("../cloudConfig.js");
+const Wishlist = require("../models/wishlist");
 
 async function uploadFile(file) {
     const localImage = { url: `/uploads/${file.filename}`, filename: file.filename };
@@ -42,11 +43,20 @@ module.exports.index = async (req, res) => {
     }
 
     const allListings = await Listing.find(filter);
-    
-    res.render("listings/index.ejs", { 
-        allListings, 
-        activeCategory: category, 
-        searchQuery: q || "" 
+
+    // Add wishlist status for each listing if user is logged in
+    if (req.user) {
+        const userWishlist = await Wishlist.find({ user: req.user._id }).select('listing');
+        const wishlistIds = new Set(userWishlist.map(w => w.listing.toString()));
+        allListings.forEach(listing => {
+            listing.inWishlist = wishlistIds.has(listing._id.toString());
+        });
+    }
+
+    res.render("listings/index.ejs", {
+        allListings,
+        activeCategory: category,
+        searchQuery: q || ""
     });
 };
 
@@ -66,18 +76,37 @@ module.exports.showListing = async (req, res) => {
             },
         })
         .populate("owner");
-        
+
     if (!listing) {
         req.flash("error", "Listing you requested for does not exist!");
         return res.redirect("/listings");
     }
-    res.render("listings/show.ejs", { listing });
+
+    // Check wishlist status
+    let inWishlist = false;
+    if (req.user) {
+        const wishlistItem = await Wishlist.findOne({ user: req.user._id, listing: id });
+        inWishlist = !!wishlistItem;
+    }
+
+    res.render("listings/show.ejs", { listing, inWishlist });
 };
 
 // 4. Create Listing Controller
 module.exports.createListing = async (req, res) => {
-    const newListing = new Listing(req.body.listing);
-    newListing.owner = req.user._id; 
+    // Sanitize listing data to only allow fields we want
+    const { title, description, location, country, price, category } = req.body.listing;
+
+    const newListing = new Listing({
+        title,
+        description,
+        location,
+        country,
+        price,
+        category
+    });
+
+    newListing.owner = req.user._id;
 
     // Handle Property Image Upload (Multer req.files)
     if (req.files && req.files['listing[image]']) {
@@ -92,19 +121,17 @@ module.exports.createListing = async (req, res) => {
 
     // Dynamic Location Search using OpenStreetMap Geocoding
     try {
-        let locationQuery = encodeURIComponent(`${req.body.listing.location}, ${req.body.listing.country || ''}`);
-        
+        let locationQuery = encodeURIComponent(`${location}, ${country || ''}`);
+
         let geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${locationQuery}`, {
-            headers: {
-                'User-Agent': 'HomeBoundApp/1.0'
-            }
+            headers: { 'User-Agent': 'HomeBoundApp/1.0' }
         });
         let geoData = await geoRes.json();
 
         if (geoData && geoData.length > 0) {
             let lat = parseFloat(geoData[0].lat);
             let lon = parseFloat(geoData[0].lon);
-            
+
             newListing.geometry = {
                 type: "Point",
                 coordinates: [lon, lat]
@@ -113,7 +140,7 @@ module.exports.createListing = async (req, res) => {
             // Default Kolkata Coordinates
             newListing.geometry = {
                 type: "Point",
-                coordinates: [88.3639, 22.5726] 
+                coordinates: [88.3639, 22.5726]
             };
         }
     } catch (err) {
@@ -149,14 +176,21 @@ module.exports.renderEditForm = async (req, res) => {
 // 6. Update Listing Controller
 module.exports.updateListing = async (req, res) => {
     let { id } = req.params;
-    
+
     let listing = await Listing.findById(id);
     if (!listing) {
         req.flash("error", "Listing does not exist!");
         return res.redirect("/listings");
     }
 
-    Object.assign(listing, req.body.listing);
+    // Safely assign text fields
+    const { title, description, location, country, price, category } = req.body.listing;
+    if (title) listing.title = title;
+    if (description) listing.description = description;
+    if (location) listing.location = location;
+    if (country) listing.country = country;
+    if (price !== undefined && price !== "") listing.price = price;
+    if (category) listing.category = category;
 
     const removeImages = req.body.removeImages
         ? (Array.isArray(req.body.removeImages) ? req.body.removeImages : [req.body.removeImages])
@@ -167,24 +201,26 @@ module.exports.updateListing = async (req, res) => {
     galleryImages = galleryImages.filter((image) => !removeImages.includes(image.url));
 
     // Fetch NEW Coordinates if Location/Country was updated
-    try {
-        let locationQuery = encodeURIComponent(`${req.body.listing.location}, ${req.body.listing.country || ''}`);
-        let geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${locationQuery}`, {
-            headers: { 'User-Agent': 'HomeBoundApp/1.0' }
-        });
-        let geoData = await geoRes.json();
+    if (location || country) {
+        try {
+            let locationQuery = encodeURIComponent(`${listing.location}, ${listing.country || ''}`);
+            let geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${locationQuery}`, {
+                headers: { 'User-Agent': 'HomeBoundApp/1.0' }
+            });
+            let geoData = await geoRes.json();
 
-        if (geoData && geoData.length > 0) {
-            let lat = parseFloat(geoData[0].lat);
-            let lon = parseFloat(geoData[0].lon);
-            
-            listing.geometry = {
-                type: "Point",
-                coordinates: [lon, lat]
-            };
+            if (geoData && geoData.length > 0) {
+                let lat = parseFloat(geoData[0].lat);
+                let lon = parseFloat(geoData[0].lon);
+
+                listing.geometry = {
+                    type: "Point",
+                    coordinates: [lon, lat]
+                };
+            }
+        } catch (err) {
+            console.log("Geocoding Update Error:", err);
         }
-    } catch (err) {
-        console.log("Geocoding Update Error:", err);
     }
 
     // Replace only the cover photo when the owner selects a new cover.
@@ -205,6 +241,7 @@ module.exports.updateListing = async (req, res) => {
 
     // Update QR Code Image if uploaded
     if (req.files && req.files['listing[qrCode]']) {
+        listing.qrCode = await uploadFile(req.files['listing[qrCode]'][0]);
     }
 
     await listing.save();

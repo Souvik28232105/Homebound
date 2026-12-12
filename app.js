@@ -29,6 +29,10 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const bookingRouter = require("./routes/booking.js");
+const wishlistRouter = require("./routes/wishlist.js");
+const dashboardRouter = require("./routes/dashboard.js");
+const availabilityRouter = require("./routes/availability.js");
+const messagesRouter = require("./routes/messages.js");
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -124,7 +128,11 @@ app.get("/", (req, res) => {
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/listings/:id/book", bookingRouter);
+app.use("/listings/:id/availability", availabilityRouter);
 app.use("/", userRouter);
+app.use("/", wishlistRouter);
+app.use("/", dashboardRouter);
+app.use("/", messagesRouter);
 
 // 404 Catch-All Route
 app.use((req, res, next) => {

@@ -1,0 +1,384 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    .stat-card {
+        border: none;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .chart-container {
+        height: 300px;
+        position: relative;
+    }
+    .performance-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+    .performance-card:hover {
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .performance-img {
+        height: 140px;
+        object-fit: cover;
+        border-radius: 1rem 1rem 0 0;
+    }
+    .booking-row {
+        transition: background-color 0.15s ease;
+    }
+    .booking-row:hover {
+        background-color: #f9fafb;
+    }
+    .status-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+    }
+    .status-confirmed { background: #dcfce7; color: #166534; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-completed { background: #dbeafe; color: #1e40af; }
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-1"><i class="fa-solid fa-chart-line text-danger me-2"></i>Host Dashboard</h1>
+                    <p class="text-muted mb-0">Welcome back, <b><%= currUser.username %></b>! Here's your performance overview.</p>
+                </div>
+                <a href="/listings/new" class="btn btn-danger rounded-pill px-4">
+                    <i class="fa-solid fa-plus me-1"></i>Add New Listing
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <% if(listings.length === 0) { %>
+        <!-- Empty State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body empty-state">
+                        <i class="fa-solid fa-home"></i>
+                        <h3 class="text-muted">No Listings Yet</h3>
+                        <p class="text-muted mb-4">Start hosting by creating your first listing!</p>
+                        <a href="/listings/new" class="btn btn-danger px-5 py-2 rounded-pill">
+                            <i class="fa-solid fa-plus me-2"></i>Create Listing
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                                <i class="fa-solid fa-home"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value"><%= stats.totalListings %></div>
+                        <div class="stat-label">Active Listings</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value"><%= stats.totalBookings %></div>
+                        <div class="stat-label">Total Bookings</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="fa-solid fa-indian-rupee-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">₹<%= stats.totalRevenue.toLocaleString("en-IN") %></div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="card stat-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value"><%= stats.avgRating %> <small class="text-warning"><i class="fa-solid fa-star"></i></small></div>
+                        <div class="stat-label">Average Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-5">
+            <!-- Monthly Revenue Chart -->
+            <div class="col-xl-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h5 class="mb-0"><i class="fa-solid fa-chart-area text-danger me-2"></i>Revenue Overview (Last 6 Months)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Occupancy & Quick Stats -->
+            <div class="col-xl-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h5 class="mb-0"><i class="fa-solid fa-gauge-high text-success me-2"></i>Occupancy Rate</h5>
+                    </div>
+                    <div class="card-body text-center py-5">
+                        <div class="position-relative d-inline-block">
+                            <canvas id="occupancyChart" width="200" height="200"></canvas>
+                            <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                <div class="display-3 fw-bold text-success"><%= stats.occupancyRate %>%</div>
+                                <small class="text-muted">Last 30 Days</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings & Listing Performance -->
+        <div class="row g-4">
+            <!-- Recent Bookings -->
+            <div class="col-xl-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Recent Bookings</h5>
+                        <a href="/dashboard/listings" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <% if(recentBookings.length === 0) { %>
+                            <div class="empty-state py-5">
+                                <i class="fa-regular fa-calendar"></i>
+                                <p class="text-muted mb-0">No recent bookings</p>
+                            </div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4">Guest</th>
+                                            <th>Listing</th>
+                                            <th class="text-end pe-4">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% recentBookings.forEach(booking => { %>
+                                            <tr class="booking-row">
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div class="avatar-sm bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center">
+                                                            <i class="fa-solid fa-user"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-medium small"><%= booking.user?.username || 'Guest' %></div>
+                                                            <small class="text-muted"><%= booking.checkIn ? new Date(booking.checkIn).toLocaleDateString() : 'N/A' %></small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <small class="text-muted"><%= booking.listing?.title || 'N/A' %></small>
+                                                </td>
+                                                <td class="text-end pe-4 fw-bold text-danger">₹<%= (booking.totalPrice || 0).toLocaleString("en-IN") %></td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listing Performance -->
+            <div class="col-xl-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="mb-0"><i class="fa-solid fa-trophy text-warning me-2"></i>Listing Performance</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <% if(listingPerformance.length === 0) { %>
+                            <div class="empty-state py-5">
+                                <p class="text-muted mb-0">No performance data yet</p>
+                            </div>
+                        <% } else { %>
+                            <div class="row g-0 m-2">
+                                <% listingPerformance.forEach((listing, index) => { %>
+                                    <div class="col-xl-4 col-md-6">
+                                        <a href="/listings/<%= listing.id %>" class="text-decoration-none text-dark performance-card h-100">
+                                            <img src="<%= listing.image || 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>" class="performance-img w-100" alt="<%= listing.title %>">
+                                            <div class="card-body p-3">
+                                                <h6 class="mb-1 text-truncate"><%= listing.title %></h6>
+                                                <small class="text-muted d-block mb-2">
+                                                    <i class="fa-solid fa-location-dot me-1"></i><%= listing.location %>
+                                                </small>
+                                                <div class="row text-center g-2">
+                                                    <div class="col-4">
+                                                        <div class="fw-bold text-danger">₹<%= listing.revenue.toLocaleString("en-IN") %></div>
+                                                        <small class="text-muted">Revenue</small>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="fw-bold text-success"><%= listing.bookings %></div>
+                                                        <small class="text-muted">Bookings</small>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="fw-bold text-warning"><%= listing.avgRating %> <i class="fa-solid fa-star fa-xs"></i></div>
+                                                        <small class="text-muted">Rating</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx) {
+        const monthlyData = <%- JSON.stringify(monthlyRevenue) %>;
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: monthlyData.map(d => d.month),
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: monthlyData.map(d => d.revenue),
+                    borderColor: '#fe424d',
+                    backgroundColor: 'rgba(254, 66, 77, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#fe424d',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1f2937',
+                        padding: 12,
+                        titleFont: { size: 13 },
+                        bodyFont: { size: 13 },
+                        callbacks: {
+                            label: function(context) {
+                                return '₹' + context.parsed.y.toLocaleString('en-IN');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f0f0f0' },
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString('en-IN');
+                            }
+                        }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // Occupancy Doughnut Chart
+    const occupancyCtx = document.getElementById('occupancyChart');
+    if (occupancyCtx) {
+        const rate = parseFloat('<%= stats.occupancyRate %>') || 0;
+        new Chart(occupancyCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [rate, 100 - rate],
+                    backgroundColor: ['#fe424d', '#e5e7eb'],
+                    borderWidth: 0,
+                    cutout: '80%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                animation: { animateRotate: true, animateScale: true }
+            }
+        });
+    }
+</script>

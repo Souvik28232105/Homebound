@@ -1,0 +1,124 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    .listing-card-dashboard {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+    .listing-card-dashboard:hover {
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .listing-img-dash {
+        height: 160px;
+        object-fit: cover;
+        border-radius: 1rem 1rem 0 0;
+    }
+    .status-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+    }
+    .status-active { background: #dcfce7; color: #166534; }
+    .empty-dashboard {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    .empty-dashboard i {
+        font-size: 4rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-1"><i class="fa-solid fa-list-check text-danger me-2"></i>My Listings</h1>
+                    <p class="text-muted mb-0">Manage all your properties in one place</p>
+                </div>
+                <a href="/listings/new" class="btn btn-danger rounded-pill px-4">
+                    <i class="fa-solid fa-plus me-1"></i>Add New Listing
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <% if(listings.length === 0) { %>
+        <!-- Empty State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body empty-dashboard">
+                        <i class="fa-solid fa-home"></i>
+                        <h3 class="text-muted">No Listings Yet</h3>
+                        <p class="text-muted mb-4">You haven't created any listings yet. Start your hosting journey!</p>
+                        <a href="/listings/new" class="btn btn-danger px-5 py-2 rounded-pill">
+                            <i class="fa-solid fa-plus me-2"></i>Create Your First Listing
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <!-- Listings Grid -->
+        <div class="row row-cols-xl-3 row-cols-lg-2 row-cols-sm-1 g-4">
+            <% listings.forEach(listing => { %>
+                <div class="col">
+                    <div class="card listing-card-dashboard h-100">
+                        <div class="position-relative">
+                            <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>" class="card-img-top listing-img-dash w-100" alt="<%= listing.title %>">
+                            <div class="position-absolute top-0 end-0 m-3">
+                                <span class="status-badge status-active">
+                                    <i class="fa-solid fa-circle me-1 fa-xs"></i>Active
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0 text-truncate me-2"><%= listing.title %></h5>
+                            </div>
+                            <p class="card-text text-muted small mb-3">
+                                <i class="fa-solid fa-location-dot me-1"></i><%= listing.location %>, <%= listing.country %>
+                            </p>
+
+                            <!-- Quick Stats -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-4 text-center p-2 bg-light rounded">
+                                    <div class="fw-bold text-danger fs-6">₹<%= (listing.price || 0).toLocaleString("en-IN") %></div>
+                                    <small class="text-muted">/ night</small>
+                                </div>
+                                <div class="col-4 text-center p-2 bg-light rounded">
+                                    <div class="fw-bold text-success fs-6"><%= listing.reviewsCount || 0 %></div>
+                                    <small class="text-muted">Reviews</small>
+                                </div>
+                                <div class="col-4 text-center p-2 bg-light rounded">
+                                    <div class="fw-bold text-warning fs-6"><%= listing.avgRating || 0 %> <i class="fa-solid fa-star fa-xs"></i></div>
+                                    <small class="text-muted">Rating</small>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2">
+                                <a href="/listings/<%= listing._id %>" class="btn btn-outline-primary flex-fill btn-sm">
+                                    <i class="fa-solid fa-eye me-1"></i>View
+                                </a>
+                                <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-secondary flex-fill btn-sm">
+                                    <i class="fa-solid fa-pen me-1"></i>Edit
+                                </a>
+                                <a href="/dashboard?listing=<%= listing._id %>" class="btn btn-danger flex-fill btn-sm">
+                                    <i class="fa-solid fa-chart-bar me-1"></i>Stats
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>

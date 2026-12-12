@@ -1,0 +1,215 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    .message-bubble {
+        max-width: 70%;
+        border-radius: 1.25rem;
+        padding: 0.75rem 1.25rem;
+        position: relative;
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .message-sent {
+        background: #fe424d;
+        color: white;
+        border-bottom-right-radius: 0.35rem;
+        margin-left: auto;
+    }
+    .message-received {
+        background: #f3f4f6;
+        color: #1f2937;
+        border-bottom-left-radius: 0.35rem;
+    }
+    .message-time {
+        font-size: 0.65rem;
+        opacity: 0.7;
+        margin-top: 0.25rem;
+        text-align: right;
+    }
+    .message-received .message-time { text-align: left; }
+    .chat-container {
+        height: calc(100vh - 280px);
+        max-height: 600px;
+        overflow-y: auto;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .message-input-area {
+        border-top: 1px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+        background: white;
+    }
+    .chat-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .avatar-sm {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #fe424d 0%, #ff6b6b 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+    .listing-link-chat {
+        text-decoration: none;
+        color: inherit;
+        transition: color 0.2s ease;
+    }
+    .listing-link-chat:hover { color: #fe424d; }
+    .date-divider {
+        text-align: center;
+        color: #9ca3af;
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.5rem 0;
+        position: relative;
+    }
+    .date-divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e5e7eb;
+        z-index: -1;
+    }
+    .date-divider span {
+        background: white;
+        padding: 0 1rem;
+    }
+</style>
+
+<div class="container-fluid px-4">
+    <div class="row g-0 h-100" style="min-height: calc(100vh - 150px);">
+        <!-- Sidebar on mobile -->
+        <div class="col-lg-4 col-xl-3 border-end d-lg-none">
+            <div class="p-3 border-bottom bg-white">
+                <h5 class="mb-0"><i class="fa-solid fa-message text-danger me-2"></i>Messages</h5>
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 40vh; overflow-y: auto;">
+                <% conversations?.forEach(conv => { %>
+                    <a href="/messages/<%= conv._id %>" class="list-group-item list-group-item-action px-3 py-2">
+                        <div class="d-flex gap-2">
+                            <div class="avatar-placeholder flex-shrink-0"><%= conv.otherParticipant?.username?.charAt(0) || '?' %></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-medium small text-truncate"><%= conv.otherParticipant?.username || 'Unknown' %></div>
+                                <small class="text-muted"><%= conv.listing?.title || 'General' %></small>
+                            </div>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="col-lg-8 col-xl-9 d-flex flex-column">
+            <!-- Chat Header -->
+            <div class="chat-header d-flex align-items-center gap-3">
+                <a href="/messages" class="btn btn-sm btn-outline-secondary d-lg-none" style="padding: 0.25rem 0.5rem;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <% if(conversation.listing && conversation.listing.image?.url) { %>
+                    <img src="<%= conversation.listing.image.url %>" class="avatar-sm" alt="<%= conversation.listing.title %>">
+                <% } else { %>
+                    <div class="avatar-placeholder flex-shrink-0"><%= conversation.listing?.title?.charAt(0) || '🏠' %></div>
+                <% } %>
+                <div class="flex-grow-1 min-w-0">
+                    <a href="/listings/<%= conversation.listing?._id %>" class="listing-link-chat fw-semibold text-truncate d-block">
+                        <%= conversation.listing?.title || 'General Inquiry' %>
+                    </a>
+                    <small class="text-muted">
+                        Chatting with <b><%= otherParticipant?.username %></b>
+                        <% if(conversation.isHost) { %> (Guest) <% } else { %> (Host) <% } %>
+                    </small>
+                </div>
+                <a href="/listings/<%= conversation.listing?._id %>" class="btn btn-sm btn-outline-primary d-none d-md-inline-flex">
+                    <i class="fa-solid fa-home me-1"></i>View Listing
+                </a>
+            </div>
+
+            <!-- Messages -->
+            <div class="chat-container flex-grow-1" id="messagesContainer">
+                <%
+                    let lastDate = '';
+                    conversation.messages.forEach((msg, index) => {
+                        const msgDate = new Date(msg.createdAt).toDateString();
+                        const isSent = msg.sender._id.toString() === currentUserId;
+                %>
+                    <% if(msgDate !== lastDate) { %>
+                        <div class="date-divider"><span><%= new Date(msg.createdAt).toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) %></span></div>
+                        <% lastDate = msgDate; %>
+                    <% } %>
+                    <div class="d-flex <%= isSent ? 'justify-content-end' : 'justify-content-start' %>">
+                        <div class="message-bubble <%= isSent ? 'message-sent' : 'message-received' %>">
+                            <%= msg.content %>
+                            <div class="message-time">
+                                <%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %>
+                                <% if(isSent && msg.read) { %> <i class="fa-solid fa-check-double ms-1" style="font-size: 0.6rem;"></i> <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+                <div id="messagesEnd"></div>
+            </div>
+
+            <!-- Message Input -->
+            <form action="/messages/<%= conversation._id %>" method="POST" class="message-input-area" id="messageForm">
+                <div class="input-group">
+                    <input type="text" name="content" class="form-control form-control-lg" placeholder="Type a message..." required maxlength="5000" autocomplete="off">
+                    <button type="submit" class="btn btn-danger px-4" style="background-color: #fe424d; border: none;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-scroll to bottom
+    const messagesContainer = document.getElementById('messagesContainer');
+    const messagesEnd = document.getElementById('messagesEnd');
+
+    function scrollToBottom() {
+        if (messagesEnd) {
+            messagesEnd.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    // Initial scroll
+    scrollToBottom();
+
+    // Focus input on load
+    const messageInput = document.querySelector('input[name="content"]');
+    if (messageInput) messageInput.focus();
+
+    // Handle form submission with enter key (already handled by form)
+    // But prevent empty submissions
+    document.getElementById('messageForm')?.addEventListener('submit', function(e) {
+        const input = this.querySelector('input[name="content"]');
+        if (!input.value.trim()) {
+            e.preventDefault();
+        }
+    });
+</script>

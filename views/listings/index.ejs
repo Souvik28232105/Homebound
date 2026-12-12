@@ -1,281 +1,211 @@
 <% layout("/layouts/boilerplate") %>
 
-<style>
-    /* -----------------------------------
-       1. Filters Container & Scroll Arrows
-    ----------------------------------- */
-    #filters-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        position: relative;
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    #filters-container {
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-        padding: 0.5rem 0 1rem 0;
-        width: 100%;
-    }
-
-    /* Scroll Buttons */
-    .scroll-btn {
-        border: 1px solid #d1d1d1;
-        background-color: #ffffff;
-        border-radius: 50%;
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        z-index: 5;
-        flex-shrink: 0;
-        transition: all 0.2s ease;
-    }
-
-    .scroll-btn:hover {
-        scale: 1.1;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        border-color: #222;
-    }
-
-    /* Scrollable Filters Bar */
-    #filters {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        align-items: center;
-        gap: 2rem;
-        scrollbar-width: none; /* Firefox */
-        -ms-overflow-style: none; /* IE/Edge */
-        padding-bottom: 0.2rem;
-        scroll-behavior: smooth; /* Smooth scrolling animation */
-        flex-grow: 1;
-    }
-
-    #filters::-webkit-scrollbar {
-        display: none; /* Chrome, Safari */
-    }
-
-    .filter {
-        text-align: center;
-        opacity: 0.65;
-        cursor: pointer;
-        text-decoration: none !important;
-        color: #222222;
-        transition: all 0.2s ease;
-        white-space: nowrap;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.35rem;
-        flex-shrink: 0;
-    }
-
-    .filter i {
-        font-size: 1.3rem;
-    }
-
-    .filter p {
-        font-size: 0.75rem;
-        font-weight: 500;
-        margin: 0;
-    }
-
-    .filter:hover {
-        opacity: 1;
-        color: #fe424d;
-    }
-
-    .filter.active-filter {
-        opacity: 1;
-        border-bottom: 2.5px solid #fe424d;
-        color: #fe424d;
-        font-weight: 600;
-        padding-bottom: 0.2rem;
-    }
-
-    /* -----------------------------------
-       2. Listing Cards & Permanent GST Badge
-    ----------------------------------- */
-    .listing-link {
-        text-decoration: none !important;
-        color: inherit;
-    }
-
-    .listing-card {
-        border: none !important;
-        border-radius: 1rem;
-        overflow: hidden;
-        margin-bottom: 1.75rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .listing-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-    }
-
-    .card-img-top {
-        border-radius: 1rem !important;
-        height: 19rem !important;
-        object-fit: cover;
-    }
-
-    /* Permanently Visible Tax Badge */
-    .tax-badge {
-        color: #fe424d;
-        font-weight: 600;
-        font-size: 0.85rem;
-        margin-left: 0.3rem;
-    }
-</style>
-
-<!-- Category Filters Bar with Left/Right Arrows -->
-<div id="filters-container" class="mt-2">
-    <div id="filters-wrapper">
-        <!-- ◀️ Left Scroll Arrow -->
-        <button class="scroll-btn" id="slideLeft">
-            <i class="fa-solid fa-chevron-left"></i>
-        </button>
-
-        <!-- Scrollable Icons Bar -->
-        <div id="filters">
-            <a href="/listings" class="filter <%= !activeCategory ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-compass"></i></div>
-                <p>All</p>
+<!-- 1. Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">
+            <i class="fa-solid fa-compass text-danger"></i>
+            <span>Curated Stays &amp; Adventures</span>
+        </div>
+        <h1 class="hero-title">Find Your Next Escape</h1>
+        <p class="hero-lead">Discover handpicked villas, mountain retreats, beach houses, and unique stays designed for unforgettable journeys.</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="#discover-stays" class="btn btn-lg hb-btn-primary rounded-pill px-4 py-2 shadow">
+                <i class="fa-solid fa-magnifying-glass me-2"></i>Explore Stays
             </a>
-            <a href="/listings?category=trending" class="filter <%= activeCategory === 'trending' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-fire"></i></div>
-                <p>Trending</p>
-            </a>
-            <a href="/listings?category=rooms" class="filter <%= activeCategory === 'rooms' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-bed"></i></div>
-                <p>Rooms</p>
-            </a>
-            <a href="/listings?category=iconic cities" class="filter <%= activeCategory === 'iconic cities' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-mountain-city"></i></div>
-                <p>Iconic Cities</p>
-            </a>
-            <a href="/listings?category=mountains" class="filter <%= activeCategory === 'mountains' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-mountain"></i></div>
-                <p>Mountains</p>
-            </a>
-            <a href="/listings?category=castles" class="filter <%= activeCategory === 'castles' ? 'active-filter' : '' %>">
-                <div><i class="fa-brands fa-fort-awesome"></i></div>
-                <p>Castles</p>
-            </a>
-            <a href="/listings?category=pools" class="filter <%= activeCategory === 'pools' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-person-swimming"></i></div>
-                <p>Amazing Pools</p>
-            </a>
-            <a href="/listings?category=camping" class="filter <%= activeCategory === 'camping' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-campground"></i></div>
-                <p>Camping</p>
-            </a>
-            <a href="/listings?category=farms" class="filter <%= activeCategory === 'farms' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-cow"></i></div>
-                <p>Farms</p>
-            </a>
-            <a href="/listings?category=domes" class="filter <%= activeCategory === 'domes' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-igloo"></i></div>
-                <p>Domes</p>
-            </a>
-            <a href="/listings?category=arctic" class="filter <%= activeCategory === 'arctic' ? 'active-filter' : '' %>">
-                <div><i class="fa-regular fa-snowflake"></i></div>
-                <p>Arctic</p>
-            </a>
-            <a href="/listings?category=boats" class="filter <%= activeCategory === 'boats' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-sailboat"></i></div>
-                <p>Boats</p>
-            </a>
-            <a href="/listings?category=beach" class="filter <%= activeCategory === 'beach' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-umbrella-beach"></i></div>
-                <p>Beachfront</p>
-            </a>
-            <a href="/listings?category=islands" class="filter <%= activeCategory === 'islands' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-water"></i></div>
-                <p>Islands</p>
-            </a>
-            <a href="/listings?category=tropical" class="filter <%= activeCategory === 'tropical' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-tree"></i></div>
-                <p>Tropical</p>
-            </a>
-            <a href="/listings?category=deserts" class="filter <%= activeCategory === 'deserts' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-sun"></i></div>
-                <p>Deserts</p>
-            </a>
-            <a href="/listings?category=golfing" class="filter <%= activeCategory === 'golfing' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-golf-ball-tee"></i></div>
-                <p>Golfing</p>
-            </a>
-            <a href="/listings?category=skiing" class="filter <%= activeCategory === 'skiing' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-person-skiing"></i></div>
-                <p>Skiing</p>
-            </a>
-            <a href="/listings?category=houseboats" class="filter <%= activeCategory === 'houseboats' ? 'active-filter' : '' %>">
-                <div><i class="fa-solid fa-ship"></i></div>
-                <p>Houseboats</p>
+            <a href="/listings/new" class="btn btn-lg btn-outline-light rounded-pill px-4 py-2">
+                <i class="fa-solid fa-plus me-2"></i>Become a Host
             </a>
         </div>
-
-        <!-- ▶️ Right Scroll Arrow -->
-        <button class="scroll-btn" id="slideRight">
-            <i class="fa-solid fa-chevron-right"></i>
-        </button>
     </div>
-</div>
+</section>
 
-<!-- Listings Cards Row -->
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-2">
-    <% if(allListings.length === 0) { %>
-        <div class="col-12 my-5 text-center">
-            <i class="fa-solid fa-magnifying-glass-location text-muted fa-3x mb-3"></i>
-            <h4 class="text-muted fw-normal">No listings found!</h4>
-            <p class="text-secondary small">Try searching for something else or reset filters.</p>
-            <a href="/listings" class="btn btn-outline-danger btn-sm mt-2 px-4 rounded-pill">View All Listings</a>
+<div class="container my-4">
+    <!-- 2. Clean Modern Category Filter Bar -->
+    <div class="category-filter-bar mb-5">
+        <div class="d-flex align-items-center gap-2 overflow-auto flex-nowrap category-scroll">
+            <a href="/listings" class="category-item text-decoration-none text-center <%= !activeCategory ? 'active' : '' %>">
+                <i class="fa-solid fa-compass d-block fs-5 mb-1"></i>
+                <span class="small fw-bold text-uppercase" style="font-size: 0.68rem;">All</span>
+            </a>
+            <% const categories = [
+                { name: 'trending', icon: 'fire' },
+                { name: 'rooms', icon: 'bed' },
+                { name: 'iconic cities', icon: 'mountain-city' },
+                { name: 'mountains', icon: 'mountain' },
+                { name: 'castles', icon: 'fort-awesome' },
+                { name: 'pools', icon: 'person-swimming' },
+                { name: 'camping', icon: 'campground' },
+                { name: 'farms', icon: 'cow' },
+                { name: 'beach', icon: 'umbrella-beach' },
+                { name: 'islands', icon: 'water' },
+                { name: 'houseboats', icon: 'ship' }
+            ]; %>
+            <% categories.forEach(cat => { %>
+                <a href="/listings?category=<%= encodeURIComponent(cat.name) %>" class="category-item text-decoration-none text-center <%= activeCategory === cat.name ? 'active' : '' %>">
+                    <i class="fa-solid fa-<%= cat.icon %> d-block fs-5 mb-1"></i>
+                    <span class="small fw-bold text-uppercase" style="font-size: 0.68rem;"><%= cat.name %></span>
+                </a>
+            <% }) %>
         </div>
-    <% } %>
+    </div>
 
-    <% for(let listing of allListings) { %>
-        <a href="/listings/<%= listing._id %>" class="listing-link">
-            <div class="card col listing-card">
-                <div class="overflow-hidden rounded-4">
-                    <img 
-                        src="<%= (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>" 
-                        class="card-img-top" 
-                        alt="listing_image"
-                    >
-                </div>
-                <div class="card-body">
-                    <p class="card-text">
-                        <b><%= listing.title %></b> <br>
-                        <span class="text-secondary">&#8377; <%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %></span> / night
-                        <span class="tax-badge">+18% GST</span>
-                    </p>
+    <!-- 3. Main Listings Grid -->
+    <div id="discover-stays" class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="text-danger fw-bold small text-uppercase" style="letter-spacing: 0.08em;">Explore</span>
+            <h2 class="fw-bold mb-0 mt-1">
+                <%= activeCategory ? activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1) + ' Stays' : 'Discover Stays' %>
+            </h2>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <% if(searchQuery) { %>
+                <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);">
+                    Results for "<%= searchQuery %>"
+                    <a href="/listings" class="ms-2 text-danger text-decoration-none" title="Clear search">&times;</a>
+                </span>
+            <% } %>
+            <span class="small text-muted fw-medium"><%= allListings.length %> <%= allListings.length === 1 ? 'stay' : 'stays' %> available</span>
+        </div>
+    </div>
+
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4 mb-5">
+        <% if(allListings.length === 0) { %>
+            <div class="col-12 my-5 text-center py-5 rounded-4 border" style="background: var(--hb-surface);">
+                <i class="fa-solid fa-magnifying-glass-location text-muted fa-3x mb-3"></i>
+                <h4 class="fw-semibold">No listings found</h4>
+                <p class="text-muted small mb-3">Try clearing your search or exploring another category.</p>
+                <a href="/listings" class="btn hb-btn-primary btn-sm px-4 py-2 rounded-pill">View All Listings</a>
+            </div>
+        <% } %>
+
+        <% for(let listing of allListings) { %>
+            <div class="col">
+                <div class="card listing-card h-100 position-relative">
+                    <a href="/listings/<%= listing._id %>" class="listing-link">
+                        <div class="listing-img-wrap">
+                            <img
+                                src="<%= (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>"
+                                class="listing-img"
+                                alt="<%= listing.title %>"
+                                loading="lazy"
+                                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';"
+                            >
+                            <% if(listing.category) { %>
+                                <span class="listing-category-pill"><%= listing.category %></span>
+                            <% } %>
+                        </div>
+                    </a>
+
+                    <!-- Wishlist Button -->
+                    <% if(currUser) { %>
+                        <form action="/listings/<%= listing._id %>/wishlist" method="POST" class="position-absolute top-0 end-0 m-3" style="z-index: 2;">
+                            <button type="submit" class="wishlist-fab" aria-label="<%= listing.inWishlist ? 'Remove from wishlist' : 'Save to wishlist' %>">
+                                <i class="fa<%= listing.inWishlist ? '-solid text-danger' : '-regular text-dark' %> fa-heart"></i>
+                            </button>
+                        </form>
+                    <% } %>
+
+                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <a href="/listings/<%= listing._id %>" class="listing-link text-truncate">
+                                    <h5 class="card-title fw-bold mb-0 text-truncate"><%= listing.title %></h5>
+                                </a>
+                                <div class="fw-bold text-danger text-nowrap">
+                                    ₹<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %>
+                                    <span class="small fw-normal text-muted">/night</span>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                <i class="fa-solid fa-location-dot me-1 text-danger"></i><%= listing.location %>, <%= listing.country %>
+                            </p>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                            <span class="small text-muted">+18% GST</span>
+                            <a href="/listings/<%= listing._id %>" class="btn btn-sm hb-btn-primary rounded-pill px-3">View Details</a>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </a>
-    <% } %>
+        <% } %>
+    </div>
+
+    <!-- 4. The Wonders Of Nature (Editorial Section) -->
+    <section class="editorial-section">
+        <div class="text-center mb-5">
+            <span class="text-danger fw-bold small text-uppercase" style="letter-spacing: 0.1em;">Inspiration</span>
+            <h2 class="editorial-title mt-1">The Wonders Of Nature</h2>
+            <p class="text-white-50 mb-0">Authentic destinations curated for travellers around the world</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="wonder-card">
+                    <img src="https://images.unsplash.com/photo-1593693397690-362cb9666fc2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Houseboat" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';">
+                    <div class="p-3">
+                        <h6 class="fw-bold text-white mb-1">Backwater Houseboats</h6>
+                        <p class="small text-white-50 mb-0">Floating dwellings crafted for serene journeys across tranquil waters.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="wonder-card">
+                    <img src="https://images.unsplash.com/photo-1585938389612-a552a28d6914?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Wildlife & Heritage" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';">
+                    <div class="p-3">
+                        <h6 class="fw-bold text-white mb-1">Cultural Heritage</h6>
+                        <p class="small text-white-50 mb-0">Immerse yourself in vibrant local traditions, festivals, and wildlife.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="wonder-card">
+                    <img src="https://images.unsplash.com/photo-1544735038-1a913bc54411?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Wayanad Mountains" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';">
+                    <div class="p-3">
+                        <h6 class="fw-bold text-white mb-1">Misty Highlands</h6>
+                        <p class="small text-white-50 mb-0">Picturesque mountain plateaus in the Western Ghats known as a green paradise.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="wonder-card">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Coastal Beaches" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';">
+                    <div class="p-3">
+                        <h6 class="fw-bold text-white mb-1">Sunlit Shores</h6>
+                        <p class="small text-white-50 mb-0">Golden coastlines and oceanfront villas built for effortless relaxation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Reason For Choosing Us -->
+    <section class="reasons-section mb-4">
+        <div class="text-center mb-5">
+            <span class="text-danger fw-bold small text-uppercase" style="letter-spacing: 0.1em;">Why HomeBound</span>
+            <h2 class="editorial-title mt-1">Reasons To Travel With Us</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="reason-box">
+                    <div class="reason-icon mx-auto"><i class="fa-solid fa-handshake"></i></div>
+                    <h5 class="fw-bold">Tried and Trusted</h5>
+                    <p class="text-muted small mb-0">Verified stays and transparent pricing with no hidden surprises.</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="reason-box">
+                    <div class="reason-icon mx-auto"><i class="fa-solid fa-headset"></i></div>
+                    <h5 class="fw-bold">Direct Host Messaging</h5>
+                    <p class="text-muted small mb-0">Connect directly with your host before and during your trip.</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="reason-box">
+                    <div class="reason-icon mx-auto"><i class="fa-solid fa-suitcase-rolling"></i></div>
+                    <h5 class="fw-bold">Seamless Booking</h5>
+                    <p class="text-muted small mb-0">Instant price calculation, dynamic availability, and easy UPI checkout.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 </div>
-
-<!-- ⚡ JavaScript Logic for Scroll Arrows -->
-<script>
-    const filtersBar = document.getElementById("filters");
-    const slideLeftBtn = document.getElementById("slideLeft");
-    const slideRightBtn = document.getElementById("slideRight");
-
-    slideLeftBtn.addEventListener("click", () => {
-        filtersBar.scrollBy({ left: -300, behavior: 'smooth' });
-    });
-
-    slideRightBtn.addEventListener("click", () => {
-        filtersBar.scrollBy({ left: 300, behavior: 'smooth' });
-    });
-</script>
-

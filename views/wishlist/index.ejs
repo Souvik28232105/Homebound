@@ -1,0 +1,105 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    .wishlist-card {
+        border: none !important;
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .wishlist-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+    .wishlist-img {
+        height: 16rem;
+        object-fit: cover;
+    }
+    .remove-btn {
+        background: #fe424d;
+        border: none;
+        color: white;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .remove-btn:hover {
+        background: #e03a44;
+        transform: scale(1.1);
+    }
+    .empty-wishlist {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    .empty-wishlist i {
+        font-size: 4rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+    .empty-wishlist h3 {
+        color: #6b7280;
+        font-weight: 500;
+    }
+</style>
+
+<div class="row mt-4 mb-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0"><i class="fa-solid fa-heart text-danger me-2"></i>My Wishlist</h2>
+            <a href="/listings" class="btn btn-outline-dark rounded-pill px-4">
+                <i class="fa-solid fa-compass me-1"></i>Explore Listings
+            </a>
+        </div>
+
+        <% if(wishlistItems.length === 0) { %>
+            <div class="empty-wishlist">
+                <i class="fa-regular fa-heart"></i>
+                <h3>Your wishlist is empty</h3>
+                <p class="text-muted mb-4">Start saving listings you love to find them easily later.</p>
+                <a href="/listings" class="btn btn-danger px-4 py-2 rounded-pill">
+                    <i class="fa-solid fa-search me-1"></i>Discover Listings
+                </a>
+            </div>
+        <% } else { %>
+            <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+                <% for(let item of wishlistItems) { %>
+                    <div class="col">
+                        <a href="/listings/<%= item.listing._id %>" class="text-decoration-none text-dark wishlist-card h-100">
+                            <div class="position-relative">
+                                <img
+                                    src="<%= (item.listing.image && item.listing.image.url) ? item.listing.image.url : 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>"
+                                    class="card-img-top wishlist-img"
+                                    alt="<%= item.listing.title %>"
+                                >
+                                <!-- Remove from wishlist button -->
+                                <form action="/listings/<%= item.listing._id %>/wishlist" method="POST" class="position-absolute top-0 end-0 m-2">
+                                    <button type="submit" class="remove-btn" title="Remove from wishlist">
+                                        <i class="fa-solid fa-xmark fa-sm"></i>
+                                    </button>
+                                </form>
+                                <% if(item.listing.category) { %>
+                                    <span class="position-absolute bottom-0 start-0 m-2 badge bg-white text-dark px-3 py-1 rounded-pill shadow-sm fw-medium">
+                                        <%= item.listing.category.charAt(0).toUpperCase() + item.listing.category.slice(1) %>
+                                    </span>
+                                <% } %>
+                            </div>
+                            <div class="card-body p-3">
+                                <h5 class="card-title mb-1"><%= item.listing.title %></h5>
+                                <p class="card-text text-muted small mb-2">
+                                    <i class="fa-solid fa-location-dot me-1"></i><%= item.listing.location %>, <%= item.listing.country %>
+                                </p>
+                                <p class="card-text fw-bold text-danger mb-0">
+                                    ₹<%= item.listing.price ? item.listing.price.toLocaleString("en-IN") : "0" %> <span class="text-muted fw-normal small">/ night</span>
+                                </p>
+                            </div>
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+</div>
