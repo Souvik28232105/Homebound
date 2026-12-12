@@ -124,6 +124,11 @@ app.get("/", (req, res) => {
     res.redirect("/listings");
 });
 
+// About Route
+app.get("/about", (req, res) => {
+    res.render("about.ejs");
+});
+
 // Router Mounting
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
