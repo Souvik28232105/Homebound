@@ -6,7 +6,7 @@ const listingController = require("../controllers/listings.js");
 const multer = require('multer');
 const { storage } = require("../cloudConfig.js");
 
-// Allow a gallery of up to ten property images per upload plus one payment QR image.
+// Allow 1 to 10 images per photo section (Cover, Kitchen, Bathroom, Others) plus payment QR.
 const upload = multer({
     storage,
     limits: { fileSize: 10 * 1024 * 1024 },
@@ -15,8 +15,11 @@ const upload = multer({
         callback(new Error("Please upload a JPG, JPEG, or PNG image."));
     },
 }).fields([
+    { name: 'listing[coverImage]', maxCount: 10 },
+    { name: 'listing[kitchenImages]', maxCount: 10 },
+    { name: 'listing[bathroomImages]', maxCount: 10 },
+    { name: 'listing[otherImages]', maxCount: 10 },
     { name: 'listing[image]', maxCount: 10 },
-    { name: 'listing[coverImage]', maxCount: 1 },
     { name: 'listing[qrCode]', maxCount: 1 }
 ]);
 

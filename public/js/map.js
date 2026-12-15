@@ -60,9 +60,10 @@
         });
 
         function plotMarker(lat, lng) {
-            map.setView([lat, lng], 11);
+            map.setView([lat, lng], 13);
+            const exactPlace = [listing.location, listing.country].filter(Boolean).join(", ");
             L.marker([lat, lng], { icon: redIcon }).addTo(map)
-                .bindPopup(`<b>${listing.title || listing.location || 'Location'}</b><br>Exact location provided after booking.`)
+                .bindPopup(`<b>${listing.title || 'HomeBound Stay'}</b>${exactPlace ? `<br>${exactPlace}` : ''}<br><small class="text-muted">Exact location</small>`)
                 .openPopup();
             
             // Force Leaflet to recalculate container size & render tiles instantly
