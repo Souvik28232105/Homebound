@@ -61,6 +61,7 @@ async function main() {
 }
 
 // Configuration & Basic Middleware
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -135,6 +136,16 @@ const Listing = require("./models/listing.js");
 const listingController = require("./controllers/listings.js");
 const wrapAsync = require("./utils/wrapAsync.js");
 
+// Health Check Endpoint
+app.get("/health", (req, res) => {
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(dbConnected ? 200 : 503).json({
+        ok: dbConnected,
+        db: dbConnected ? "connected" : "disconnected",
+        uptime: Math.round(process.uptime())
+    });
+});
+
 // Root Route -> Dedicated Landing Page
 app.get("/", wrapAsync(async (req, res) => {
     const featuredListings = await Listing.find({})
@@ -171,6 +182,9 @@ app.use((req, res, next) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
+    if (res.headersSent) {
+        return next(err);
+    }
     if (err.name === "CastError") {
         err = new ExpressError(404, "The requested resource could not be found.");
     } else if (err.name === "ValidationError") {
