@@ -4,14 +4,23 @@ HomeBound is a full-stack vacation rental and travel stay platform built for tra
 
 ---
 
+## Live Website
+
+- **Live App (Vercel):** https://homebound-gules.vercel.app
+- **Backend Service (Render):** https://homebound-bs5w.onrender.com
+- **Health Check:** https://homebound-bs5w.onrender.com/health
+
+---
+
 ## What You Can Do
 
-- **Discover & Filter Stays:** Browse curated listings by category (*Trending, Mountains, Beach, Houseboats, Castles, Camping,* and more) or search by destination, title, or country.
+- **Dedicated Landing Page & Marketplace:** Brand landing page at `/` with featured destinations and previews, plus the full marketplace at `/explore` (and `/listings`).
+- **Discover, Filter & Sort Stays:** Browse 18 curated categories (*Trending, Mountains, Beach, Houseboats, Castles, Camping,* and more), search by destination/title/country, filter by min/max price, sort by price or rating, and navigate paginated results.
 - **Interactive Maps:** Every listing pins its location on an interactive OpenStreetMap powered by Leaflet and Nominatim geocoding.
-- **Smart Booking & Dynamic Pricing:** Select check-in/checkout dates to see live night calculations, seasonal/day-of-week pricing rules, minimum-stay checks, and 18% GST breakdown—followed by a UPI QR checkout modal.
+- **Smart Booking & Trip Management:** Select check-in/checkout dates to see live availability checks, night calculations, seasonal/day-of-week pricing rules, minimum-stay checks, and 18% GST breakdown—followed by a UPI QR checkout modal. Guests can view and cancel bookings from **My Trips** (`/bookings`).
 - **Host Dashboard & Availability Manager:** Hosts can track total revenue, occupancy rate, average ratings, monthly earnings, and manage blocked dates or custom pricing rules per property.
-- **Direct Guest–Host Messaging:** Built-in inbox and conversation threads so guests and hosts can chat directly about a stay.
-- **Wishlist & Reviews:** Save favorite stays for later and leave star-rated reviews.
+- **Direct Guest–Host Messaging:** Built-in inbox and conversation threads with live unread message counts.
+- **Wishlist, Profile & Reviews:** Instant AJAX wishlist toggling persisted in MongoDB, user profile settings (`/profile`), and star-rated reviews.
 - **Light & Dark Mode:** Switch seamlessly between light and dark themes from the navbar, persisted across sessions.
 
 ---
@@ -59,7 +68,7 @@ npm run seed:homebound
 ```bash
 npm start
 ```
-Then open **http://localhost:8080/listings** in your browser.
+Then open **http://localhost:8080** in your browser.
 
 ---
 
@@ -74,7 +83,7 @@ HomeBound/
 ├── controllers/        # Route handlers (listings, dashboard, availability, messages, wishlist, reviews, users)
 ├── models/             # Mongoose schemas (Listing, Booking, Review, User, Availability, Conversation, Wishlist)
 ├── routes/             # Express routers
-├── views/              # EJS templates (listings, dashboard, availability, messages, wishlist, users, about)
+├── views/              # EJS templates (landing, listings, bookings, dashboard, availability, messages, wishlist, users, about)
 └── public/             # Static assets (CSS, client JS, uploaded images)
 ```
 
