@@ -182,6 +182,9 @@ app.use((req, res, next) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
+    if (res.headersSent) {
+        return next(err);
+    }
     if (err.name === "CastError") {
         err = new ExpressError(404, "The requested resource could not be found.");
     } else if (err.name === "ValidationError") {
