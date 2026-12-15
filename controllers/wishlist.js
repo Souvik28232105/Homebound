@@ -14,18 +14,29 @@ module.exports.toggleWishlist = async (req, res) => {
 
     // Check if already in wishlist
     const existingWishlist = await Wishlist.findOne({ user: userId, listing: id });
+    let inWishlist = false;
 
     if (existingWishlist) {
         // Remove from wishlist
         await Wishlist.findByIdAndDelete(existingWishlist._id);
-        req.flash("success", "Removed from wishlist!");
+        inWishlist = false;
     } else {
         // Add to wishlist
         const newWishlist = new Wishlist({ user: userId, listing: id });
         await newWishlist.save();
-        req.flash("success", "Added to wishlist!");
+        inWishlist = true;
     }
 
+    const wantsJson = req.xhr || (req.headers.accept && req.headers.accept.includes("application/json"));
+    if (wantsJson) {
+        return res.json({
+            ok: true,
+            inWishlist,
+            message: inWishlist ? "Added to wishlist!" : "Removed from wishlist!"
+        });
+    }
+
+    req.flash("success", inWishlist ? "Added to wishlist!" : "Removed from wishlist!");
     res.redirect(`/listings/${id}`);
 };
 

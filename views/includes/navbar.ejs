@@ -1,8 +1,8 @@
 <nav class="navbar navbar-expand-lg sticky-top hb-navbar">
   <div class="container-fluid px-lg-3">
     <!-- Brand -->
-    <a class="navbar-brand" href="/listings" aria-label="HomeBound home">
-      <span class="homebound-mark" aria-hidden="true">H</span>
+    <a class="navbar-brand" href="/" aria-label="HomeBound home">
+      <%- include("./logo-mark.ejs") %>
       <div class="d-flex flex-column">
         <span class="homebound-name">HomeBound</span>
         <small class="homebound-tagline">Stay. Explore. Belong.</small>
@@ -17,7 +17,7 @@
     <div class="collapse navbar-collapse mt-3 mt-lg-0" id="navbarNavAltMarkup">
       <!-- Search Bar -->
       <div class="navbar-nav mx-auto my-2 my-lg-0 w-100 justify-content-center">
-        <form class="d-flex align-items-center hb-search-form" action="/listings" method="GET">
+        <form class="d-flex align-items-center hb-search-form" action="/explore" method="GET">
           <i class="fa-solid fa-magnifying-glass text-muted me-2 d-none d-sm-inline"></i>
           <input
             class="form-control hb-search-input flex-grow-1"
@@ -35,7 +35,8 @@
       </div>
 
       <!-- Right Nav Options -->
-      <div class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-3 mt-2 mt-lg-0 flex-shrink-0">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-2 mt-2 mt-lg-0 flex-shrink-0">
+        <a class="nav-link hb-nav-pill" href="/explore">Explore</a>
         <a class="nav-link hb-nav-pill" href="/about">About</a>
         <a class="nav-link hb-nav-pill" href="/listings/new">
             <i class="fa-solid fa-plus me-1 text-danger"></i>List your home
@@ -61,18 +62,44 @@
 
         <% if(currUser) { %>
             <div class="dropdown">
-                <button class="account-menu-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <button class="account-menu-btn dropdown-toggle position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fa-solid fa-bars small"></i>
                     <span class="fw-bold small text-danger"><%= currUser.username %></span>
+                    <span id="navUnreadDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle d-none" aria-label="Unread messages"></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end hb-dropdown-menu mt-2" style="min-width: 220px;">
+                    <li><a class="dropdown-item" href="/profile"><i class="fa-regular fa-user me-2 text-primary"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="/bookings"><i class="fa-solid fa-suitcase-rolling me-2 text-success"></i>My Trips</a></li>
                     <li><a class="dropdown-item" href="/wishlist"><i class="fa-regular fa-heart me-2 text-danger"></i>My Wishlist</a></li>
-                    <li><a class="dropdown-item" href="/messages"><i class="fa-regular fa-comments me-2 text-info"></i>Messages</a></li>
+                    <li>
+                        <a class="dropdown-item d-flex justify-content-between align-items-center" href="/messages">
+                            <span><i class="fa-regular fa-comments me-2 text-info"></i>Messages</span>
+                            <span id="navUnreadBadge" class="badge rounded-pill text-bg-danger d-none">0</span>
+                        </a>
+                    </li>
                     <li><a class="dropdown-item" href="/dashboard"><i class="fa-solid fa-chart-line me-2 text-warning"></i>Host Dashboard</a></li>
                     <li><hr class="dropdown-divider my-2" style="border-color: var(--hb-border);"></li>
                     <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log out</a></li>
                 </ul>
             </div>
+            <script>
+                (function() {
+                    fetch('/messages/unread-count', { headers: { 'Accept': 'application/json' } })
+                        .then(r => r.ok ? r.json() : null)
+                        .then(data => {
+                            if (data && data.unreadCount > 0) {
+                                const badge = document.getElementById('navUnreadBadge');
+                                const dot = document.getElementById('navUnreadDot');
+                                if (badge) {
+                                    badge.textContent = data.unreadCount > 99 ? '99+' : data.unreadCount;
+                                    badge.classList.remove('d-none');
+                                }
+                                if (dot) dot.classList.remove('d-none');
+                            }
+                        })
+                        .catch(() => {});
+                })();
+            </script>
         <% } %>
       </div>
     </div>

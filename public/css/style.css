@@ -31,14 +31,26 @@ html[data-theme="dark"] {
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--hb-bg);
     color: var(--hb-text);
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    line-height: 1.6;
+    font-size: 0.975rem;
     transition: background-color 0.25s ease, color 0.25s ease;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .hb-heading {
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.hb-serif {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 
 .main-content {
@@ -137,25 +149,61 @@ html[data-theme="dark"] .table {
 }
 
 .hb-navbar .navbar-brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.7rem;
     text-decoration: none !important;
+    flex-shrink: 0;
 }
 
 .homebound-mark {
-    width: 2.65rem;
-    height: 2.65rem;
-    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    flex-shrink: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #fe424d 0%, #ff6b6b 100%);
-    color: #fff;
-    font-size: 1.35rem;
-    font-weight: 800;
-    font-family: 'Playfair Display', Georgia, serif;
+    background: linear-gradient(135deg, #fe424d 0%, #e11d48 100%);
+    color: #ffffff;
     border-radius: 12px;
     box-shadow: 0 6px 16px rgba(254, 66, 77, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.navbar-brand:hover .homebound-mark {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(254, 66, 77, 0.36);
+}
+
+.homebound-mark svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    display: block;
+}
+
+.homebound-mark-lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    border-radius: 16px;
+}
+
+.homebound-mark-lg svg {
+    width: 1.95rem;
+    height: 1.95rem;
+}
+
+.homebound-mark-sm {
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    border-radius: 9px;
+}
+
+.homebound-mark-sm svg {
+    width: 1.15rem;
+    height: 1.15rem;
 }
 
 .homebound-name {
@@ -163,14 +211,16 @@ html[data-theme="dark"] .table {
     font-size: 1.35rem;
     color: var(--hb-text);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1.05;
 }
 
 .homebound-tagline {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
+    font-weight: 600;
     color: var(--hb-muted);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .hb-search-form {
@@ -439,21 +489,67 @@ html[data-theme="dark"] .table {
 }
 
 .wishlist-fab {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: rgba(255, 255, 255, 0.94);
+    color: #1e293b;
     backdrop-filter: blur(8px);
-    display: flex;
+    -webkit-backdrop-filter: blur(8px);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transition: transform 0.2s ease;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.wishlist-fab i {
+    font-size: 1.05rem;
+    line-height: 1;
+    color: #1e293b !important;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.wishlist-fab.is-wishlisted {
+    background: #ffffff;
+    border-color: rgba(254, 66, 77, 0.35);
+}
+
+.wishlist-fab.is-wishlisted i {
+    color: #fe424d !important;
 }
 
 .wishlist-fab:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
+    background: #ffffff;
+    border-color: rgba(254, 66, 77, 0.45);
+}
+
+.wishlist-fab:focus-visible {
+    outline: 2px solid var(--hb-accent);
+    outline-offset: 2px;
+}
+
+.wishlist-fab:active i {
+    transform: scale(0.9);
+}
+
+.wishlist-btn-show {
+    border-width: 1.5px;
+    font-weight: 600;
+}
+
+.wishlist-btn-show.is-wishlisted {
+    background-color: var(--hb-accent);
+    border-color: var(--hb-accent);
+    color: #ffffff !important;
+}
+
+.wishlist-btn-show.is-wishlisted i {
+    color: #ffffff !important;
 }
 
 .listing-link {
