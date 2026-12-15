@@ -38,40 +38,51 @@
             <% const galleryImages = listing.images && listing.images.length ? listing.images : (listing.image && listing.image.url ? [listing.image] : []); %>
 
             <!-- Current Gallery Preview -->
+            <% const editPhotoLabels = ['Cover', 'Bathroom', 'Kitchen', 'Others']; %>
             <div class="mb-3">
-                <p class="mb-2">Current property photos</p>
-                <div class="d-flex flex-wrap gap-2">
+                <p class="mb-2 fw-semibold">Current property photos</p>
+                <div class="d-flex flex-wrap gap-3">
                     <% galleryImages.forEach((image, index) => { %>
+                        <% const secLabel = image.section || editPhotoLabels[index] || ('Photo ' + (index + 1)); %>
                         <label class="gallery-edit-item">
+                            <span class="badge text-bg-secondary mb-1"><%= secLabel %></span>
                             <img
                                 src="<%= index === 0 ? originalImageUrl : image.url %>"
                                 alt="Current property photo <%= index + 1 %>"
                                 class="gallery-preview"
                             />
-                            <span><input type="checkbox" name="removeImages" value="<%= image.url %>"> Delete photo <%= index + 1 %></span>
+                            <span><input type="checkbox" name="removeImages" value="<%= image.url %>"> Delete <%= secLabel %></span>
                         </label>
                     <% }) %>
                 </div>
             </div>
 
-            <div class="mb-3">
-                <label for="coverImage" class="form-label">Replace Cover Photo</label>
-                <input id="coverImage" name="listing[coverImage]" type="file" class="form-control" accept="image/png,image/jpeg">
-                <div class="form-text">This replaces only the first/main photo. All extra gallery photos will stay.</div>
-            </div>
-
-            <!-- Add Gallery Images -->
-            <div class="mb-3">
-                <label for="image" class="form-label">Add Extra Property Photos</label>
-                <input
-                    id="image"
-                    name="listing[image]"
-                    type="file"
-                    class="form-control"
-                    accept="image/png,image/jpeg"
-                    multiple
-                >
-                <div class="form-text">Select up to 10 extra photos of rooms, bathrooms, kitchens, or views. Your existing photos will stay.</div>
+            <!-- Upload Property Photos by Section -->
+            <div class="card rounded-4 p-3 p-md-4 mb-4 border">
+                <h5 class="fw-bold mb-1"><i class="fa-regular fa-images text-danger me-2"></i>Add / Update Property Photos</h5>
+                <p class="text-muted small mb-3">Upload 1 to 10 JPG or PNG photos in any section (all optional when editing).</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="coverImage" class="form-label fw-semibold">Cover Image</label>
+                        <input id="coverImage" name="listing[coverImage]" type="file" class="form-control" accept="image/png,image/jpeg" multiple>
+                        <div class="form-text">1 to 10 cover photos (added to the front).</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="kitchenImages" class="form-label fw-semibold">Kitchen</label>
+                        <input id="kitchenImages" name="listing[kitchenImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple>
+                        <div class="form-text">1 to 10 kitchen photos.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="bathroomImages" class="form-label fw-semibold">Bathroom</label>
+                        <input id="bathroomImages" name="listing[bathroomImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple>
+                        <div class="form-text">1 to 10 bathroom photos.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="otherImages" class="form-label fw-semibold">Others</label>
+                        <input id="otherImages" name="listing[otherImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple>
+                        <div class="form-text">1 to 10 views, balconies, or extra rooms.</div>
+                    </div>
+                </div>
             </div>
 
             <!-- Price & Country Row -->

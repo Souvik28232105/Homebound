@@ -54,53 +54,78 @@
         </div>
     </div>
 
-    <!-- Gallery Carousel -->
+    <!-- Gallery Showcase (Balanced Frame + Side Previews + Side-Scroll Strip) -->
     <% const galleryImages = listing.images && listing.images.length
         ? listing.images
         : (listing.image && listing.image.url
             ? [listing.image]
-            : [{ url: 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }]); %>
-    <div id="listingGallery" class="carousel slide listing-gallery shadow-sm mb-3" data-bs-ride="carousel">
+            : [{ url: 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=3840&q=95' }]); %>
+    <% const photoLabels = ['Main Stay', 'Bathroom', 'Kitchen', 'Scenic View']; %>
+    <div class="row g-3 align-items-stretch mb-3">
+        <div class="<%= galleryImages.length > 1 ? 'col-lg-8' : 'col-12' %>">
+            <div id="listingGallery" class="carousel slide listing-gallery shadow-sm h-100" data-bs-ride="carousel">
+                <% if (galleryImages.length > 1) { %>
+                    <div class="carousel-indicators">
+                        <% galleryImages.forEach((image, index) => { %>
+                            <button type="button" data-bs-target="#listingGallery" data-bs-slide-to="<%= index %>" class="<%= index === 0 ? 'active' : '' %>" aria-current="<%= index === 0 ? 'true' : 'false' %>" aria-label="Photo <%= index + 1 %>"></button>
+                        <% }) %>
+                    </div>
+                <% } %>
+                <div class="carousel-inner h-100">
+                    <% galleryImages.forEach((image, index) => { %>
+                        <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                            <img src="<%= image.url %>" class="d-block w-100 show-img" alt="<%= listing.title %> - <%= photoLabels[index] || ('Photo ' + (index + 1)) %>">
+                        </div>
+                    <% }) %>
+                </div>
+                <% if (galleryImages.length > 1) { %>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#listingGallery" data-bs-slide="prev" aria-label="Previous photo">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#listingGallery" data-bs-slide="next" aria-label="Next photo">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    </button>
+                    <span class="gallery-count"><i class="fa-regular fa-images me-1"></i><%= galleryImages.length %> photos</span>
+                <% } %>
+            </div>
+        </div>
+
         <% if (galleryImages.length > 1) { %>
-            <div class="carousel-indicators">
-                <% galleryImages.forEach((image, index) => { %>
-                    <button type="button" data-bs-target="#listingGallery" data-bs-slide-to="<%= index %>" class="<%= index === 0 ? 'active' : '' %>" aria-current="<%= index === 0 ? 'true' : 'false' %>" aria-label="Photo <%= index + 1 %>"></button>
+            <div class="col-lg-4 d-none d-lg-flex flex-column justify-content-between gap-2">
+                <% galleryImages.slice(1, 4).forEach((image, idx) => { %>
+                    <% const realIndex = idx + 1; %>
+                    <% const sideLabel = image.section || photoLabels[realIndex] || ('Photo ' + (realIndex + 1)); %>
+                    <button
+                        type="button"
+                        data-bs-target="#listingGallery"
+                        data-bs-slide-to="<%= realIndex %>"
+                        class="hb-side-preview-card p-0 w-100 text-start"
+                        aria-label="View <%= sideLabel %>"
+                    >
+                        <img src="<%= image.url %>" alt="<%= sideLabel %>">
+                        <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-3 py-2" style="background: linear-gradient(transparent, rgba(0,0,0,0.75));">
+                            <i class="fa-solid fa-camera me-1 text-danger"></i><%= sideLabel %>
+                        </span>
+                    </button>
                 <% }) %>
             </div>
-        <% } %>
-        <div class="carousel-inner">
-            <% galleryImages.forEach((image, index) => { %>
-                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                    <img src="<%= image.url %>" class="d-block w-100 show-img" alt="<%= listing.title %> photo <%= index + 1 %>">
-                </div>
-            <% }) %>
-        </div>
-        <% if (galleryImages.length > 1) { %>
-            <button class="carousel-control-prev" type="button" data-bs-target="#listingGallery" data-bs-slide="prev" aria-label="Previous photo">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#listingGallery" data-bs-slide="next" aria-label="Next photo">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            </button>
-            <span class="gallery-count"><i class="fa-regular fa-images me-1"></i><%= galleryImages.length %> photos</span>
         <% } %>
     </div>
 
     <% if (galleryImages.length > 1) { %>
-        <% const photoLabels = ['Main Stay', 'Bathroom', 'Kitchen', 'Scenic View']; %>
-        <div class="d-flex gap-2 overflow-auto flex-nowrap pb-2 mb-5" aria-label="Property photo gallery thumbnails">
+        <div id="galleryThumbStrip" class="d-flex gap-2 overflow-auto flex-nowrap pb-2 mb-5 hb-thumb-strip" aria-label="Property photo gallery thumbnails">
             <% galleryImages.forEach((image, index) => { %>
+                <% const thumbLabel = image.section || photoLabels[index] || ('Photo ' + (index + 1)); %>
                 <button
                     type="button"
                     data-bs-target="#listingGallery"
                     data-bs-slide-to="<%= index %>"
-                    class="btn p-0 border rounded-3 overflow-hidden flex-shrink-0 position-relative"
-                    style="width: 140px; height: 92px;"
-                    aria-label="View <%= photoLabels[index] || ('Photo ' + (index + 1)) %>"
+                    class="btn p-0 overflow-hidden flex-shrink-0 position-relative hb-thumb-btn <%= index === 0 ? 'active' : '' %>"
+                    aria-label="View <%= thumbLabel %>"
                 >
-                    <img src="<%= image.url %>" alt="<%= photoLabels[index] || ('Photo ' + (index + 1)) %>" class="w-100 h-100" style="object-fit: cover;">
-                    <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-2 py-1 text-start" style="background: linear-gradient(transparent, rgba(0,0,0,0.72)); font-size: 0.7rem;">
-                        <%= photoLabels[index] || ('Photo ' + (index + 1)) %>
+                    <img src="<%= image.url %>" alt="<%= thumbLabel %>" class="w-100 h-100" style="object-fit: cover;">
+                    <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-2 py-1 text-start" style="background: linear-gradient(transparent, rgba(0,0,0,0.75)); font-size: 0.72rem;">
+                        <%= thumbLabel %>
                     </span>
                 </button>
             <% }) %>
@@ -499,6 +524,23 @@
             this.submit();
         }
     });
+</script>
+
+<script>
+    const listingGalleryEl = document.getElementById("listingGallery");
+    const thumbStripEl = document.getElementById("galleryThumbStrip");
+    if (listingGalleryEl && thumbStripEl) {
+        const thumbButtons = thumbStripEl.querySelectorAll(".hb-thumb-btn");
+        listingGalleryEl.addEventListener("slid.bs.carousel", (e) => {
+            thumbButtons.forEach((btn, i) => {
+                btn.classList.toggle("active", i === e.to);
+            });
+            const activeBtn = thumbButtons[e.to];
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+            }
+        });
+    }
 </script>
 
 <script src="/js/map.js"></script>

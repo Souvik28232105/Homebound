@@ -20,6 +20,7 @@ const listingSchema = new Schema({
     {
       url: String,
       filename: String,
+      section: String,
     },
   ],
   // Owner Payment QR Code Scanner

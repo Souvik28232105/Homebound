@@ -71,7 +71,11 @@ async function syncSeedGalleries() {
             const res = await ListingModel.updateMany(
                 {
                     title: item.title,
-                    $or: [{ images: { $exists: false } }, { "images.1": { $exists: false } }]
+                    $or: [
+                        { images: { $exists: false } },
+                        { "images.1": { $exists: false } },
+                        { "image.url": { $regex: "w=900" } }
+                    ]
                 },
                 {
                     $set: {
