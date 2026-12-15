@@ -1,4 +1,7 @@
 const User = require("../models/user.js"); // User Model Import
+const Listing = require("../models/listing.js");
+const Booking = require("../models/booking.js");
+const Wishlist = require("../models/wishlist.js");
 
 // 1. Render Signup Form
 module.exports.renderSignupForm = (req, res) => {
@@ -43,4 +46,30 @@ module.exports.logout = (req, res, next) => {
         req.flash("success", "You are logged out!");
         res.redirect("/listings");
     });
+};
+
+// 6. Render Profile
+module.exports.renderProfile = async (req, res) => {
+    const userId = req.user._id;
+    const [listingsCount, bookingsCount, wishlistCount] = await Promise.all([
+        Listing.countDocuments({ owner: userId }),
+        Booking.countDocuments({ user: userId, status: { $ne: "cancelled" } }),
+        Wishlist.countDocuments({ user: userId })
+    ]);
+    res.render("users/profile.ejs", {
+        user: req.user,
+        stats: { listingsCount, bookingsCount, wishlistCount }
+    });
+};
+
+// 7. Update Profile
+module.exports.updateProfile = async (req, res) => {
+    const { email } = req.body;
+    if (!email || !email.includes("@")) {
+        req.flash("error", "Please enter a valid email address.");
+        return res.redirect("/profile");
+    }
+    await User.findByIdAndUpdate(req.user._id, { email: email.trim() });
+    req.flash("success", "Profile updated successfully!");
+    res.redirect("/profile");
 };

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
+const { isLoggedIn, isOwner, validateListing, validateObjectId } = require("../middleware.js");
 const listingController = require("../controllers/listings.js");
 const multer = require('multer');
 const { storage } = require("../cloudConfig.js");
@@ -20,13 +20,24 @@ const upload = multer({
     { name: 'listing[qrCode]', maxCount: 1 }
 ]);
 
+function handleUpload(req, res, next) {
+    upload(req, res, (err) => {
+        if (err) {
+            req.flash("error", err.message || "File upload failed.");
+            const backUrl = req.params.id ? `/listings/${req.params.id}/edit` : "/listings/new";
+            return res.redirect(backUrl);
+        }
+        next();
+    });
+}
+
 // 1. Path: "/" (Index & Create)
 router
     .route("/")
     .get(wrapAsync(listingController.index))
     .post(
         isLoggedIn, 
-        upload, 
+        handleUpload, 
         validateListing, 
         wrapAsync(listingController.createListing)
     );
@@ -37,17 +48,18 @@ router.get("/new", isLoggedIn, listingController.renderNewForm);
 // 3. Path: "/:id" (Show, Update & Delete)
 router
     .route("/:id")
-    .get(wrapAsync(listingController.showListing))
+    .get(validateObjectId("id"), wrapAsync(listingController.showListing))
     .put(
+        validateObjectId("id"),
         isLoggedIn, 
         isOwner, 
-        upload, 
+        handleUpload, 
         validateListing, 
         wrapAsync(listingController.updateListing)
     )
-    .delete(isLoggedIn, isOwner, wrapAsync(listingController.destroyListing));
+    .delete(validateObjectId("id"), isLoggedIn, isOwner, wrapAsync(listingController.destroyListing));
 
 // 4. Edit Route
-router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(listingController.renderEditForm));
+router.get("/:id/edit", validateObjectId("id"), isLoggedIn, isOwner, wrapAsync(listingController.renderEditForm));
 
 module.exports = router;

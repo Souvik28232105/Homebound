@@ -1,0 +1,126 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1"><i class="fa-solid fa-suitcase-rolling text-danger me-2"></i>My Trips</h1>
+            <p class="text-muted mb-0">View your upcoming stays, booking receipts, and trip history.</p>
+        </div>
+        <a href="/listings" class="btn hb-btn-primary rounded-pill px-4">
+            <i class="fa-solid fa-compass me-2"></i>Explore Stays
+        </a>
+    </div>
+
+    <!-- Upcoming Trips -->
+    <div class="mb-5">
+        <h4 class="fw-bold mb-3">Upcoming &amp; Active Stays (<%= upcoming.length %>)</h4>
+        <% if (upcoming.length === 0) { %>
+            <div class="card p-5 text-center rounded-4">
+                <i class="fa-regular fa-calendar-check fa-3x text-muted mb-3"></i>
+                <h5 class="fw-semibold">No upcoming trips booked</h5>
+                <p class="text-muted small mb-3">Time to dust off your bags and start planning your next adventure.</p>
+                <div>
+                    <a href="/listings" class="btn hb-btn-primary btn-sm rounded-pill px-4">Start Exploring</a>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="row g-4">
+                <% upcoming.forEach(booking => { %>
+                    <% const nights = Math.max(1, Math.ceil((new Date(booking.checkOut) - new Date(booking.checkIn)) / (1000 * 60 * 60 * 24))); %>
+                    <div class="col-lg-6">
+                        <div class="card rounded-4 h-100 overflow-hidden shadow-sm">
+                            <div class="row g-0 h-100">
+                                <div class="col-md-5">
+                                    <img
+                                        src="<%= booking.listing?.image?.url || 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>"
+                                        alt="<%= booking.listing?.title || 'Listing' %>"
+                                        class="w-100 h-100"
+                                        style="object-fit: cover; min-height: 200px;"
+                                    >
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="card-body p-4 d-flex flex-column justify-content-between h-100">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                                <span class="badge rounded-pill text-bg-success px-3 py-1">Confirmed</span>
+                                                <span class="small text-muted font-monospace">#<%= booking._id.toString().slice(-6).toUpperCase() %></span>
+                                            </div>
+                                            <h5 class="fw-bold mb-1">
+                                                <% if (booking.listing) { %>
+                                                    <a href="/listings/<%= booking.listing._id %>" class="text-decoration-none" style="color: var(--hb-text);"><%= booking.listing.title %></a>
+                                                <% } else { %>
+                                                    Unavailable Listing
+                                                <% } %>
+                                            </h5>
+                                            <% if (booking.listing) { %>
+                                                <p class="small text-muted mb-3">
+                                                    <i class="fa-solid fa-location-dot text-danger me-1"></i><%= booking.listing.location %>, <%= booking.listing.country %>
+                                                </p>
+                                            <% } %>
+                                            <div class="small mb-2">
+                                                <div><i class="fa-regular fa-calendar me-2 text-danger"></i><b><%= new Date(booking.checkIn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></b> &rarr; <b><%= new Date(booking.checkOut).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></b></div>
+                                                <div class="text-muted mt-1"><i class="fa-solid fa-users me-2"></i><%= booking.guests %> guest<%= booking.guests > 1 ? 's' : '' %> &middot; <%= nights %> night<%= nights > 1 ? 's' : '' %></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-3 mt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                            <div>
+                                                <span class="small text-muted d-block">Total Paid (incl. GST)</span>
+                                                <span class="fw-bold text-danger fs-5">₹<%= (booking.totalPrice || 0).toLocaleString("en-IN") %></span>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <% if (booking.listing) { %>
+                                                    <form action="/listings/<%= booking.listing._id %>/messages" method="POST" class="d-inline">
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Message Host">
+                                                            <i class="fa-regular fa-comments"></i>
+                                                        </button>
+                                                    </form>
+                                                <% } %>
+                                                <form action="/bookings/<%= booking._id %>/cancel?_method=PATCH" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Cancel</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Past & Cancelled Trips -->
+    <% if (pastOrCancelled.length > 0) { %>
+        <div>
+            <h4 class="fw-bold mb-3">Past &amp; Cancelled (<%= pastOrCancelled.length %>)</h4>
+            <div class="row g-3">
+                <% pastOrCancelled.forEach(booking => { %>
+                    <% const isCancelled = booking.status === 'cancelled'; %>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card rounded-4 p-3 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge rounded-pill <%= isCancelled ? 'text-bg-danger' : 'text-bg-secondary' %> px-3 py-1">
+                                    <%= isCancelled ? 'Cancelled' : 'Completed' %>
+                                </span>
+                                <span class="small text-muted">₹<%= (booking.totalPrice || 0).toLocaleString("en-IN") %></span>
+                            </div>
+                            <h6 class="fw-bold mb-1">
+                                <% if (booking.listing) { %>
+                                    <a href="/listings/<%= booking.listing._id %>" class="text-decoration-none" style="color: var(--hb-text);"><%= booking.listing.title %></a>
+                                <% } else { %>
+                                    Listing Removed
+                                <% } %>
+                            </h6>
+                            <p class="small text-muted mb-0">
+                                <%= new Date(booking.checkIn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %> –
+                                <%= new Date(booking.checkOut).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                            </p>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } %>
+</div>

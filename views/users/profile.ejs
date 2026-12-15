@@ -1,0 +1,56 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card rounded-4 p-4 p-md-5 shadow-sm">
+                <div class="d-flex flex-wrap align-items-center gap-4 pb-4 mb-4 border-bottom">
+                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center fw-bold" style="width: 72px; height: 72px; font-size: 2rem;">
+                        <%= user.username.charAt(0).toUpperCase() %>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-1"><%= user.username %></h2>
+                        <p class="text-muted mb-0"><i class="fa-regular fa-envelope me-2"></i><%= user.email %></p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-4">
+                        <a href="/bookings" class="text-decoration-none d-block p-3 rounded-3 text-center border" style="background: var(--hb-surface-alt); color: var(--hb-text);">
+                            <div class="fs-3 fw-bold text-danger"><%= stats.bookingsCount %></div>
+                            <div class="small text-muted">Active Trips</div>
+                        </a>
+                    </div>
+                    <div class="col-4">
+                        <a href="/wishlist" class="text-decoration-none d-block p-3 rounded-3 text-center border" style="background: var(--hb-surface-alt); color: var(--hb-text);">
+                            <div class="fs-3 fw-bold text-danger"><%= stats.wishlistCount %></div>
+                            <div class="small text-muted">Saved Stays</div>
+                        </a>
+                    </div>
+                    <div class="col-4">
+                        <a href="/dashboard" class="text-decoration-none d-block p-3 rounded-3 text-center border" style="background: var(--hb-surface-alt); color: var(--hb-text);">
+                            <div class="fs-3 fw-bold text-danger"><%= stats.listingsCount %></div>
+                            <div class="small text-muted">Hosted Homes</div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Update Email -->
+                <h5 class="fw-bold mb-3">Account Settings</h5>
+                <form action="/profile?_method=PUT" method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">USERNAME</label>
+                        <input type="text" class="form-control rounded-3" value="<%= user.username %>" disabled>
+                    </div>
+                    <div class="mb-4">
+                        <label for="email" class="form-label small fw-bold text-muted">EMAIL ADDRESS</label>
+                        <input type="email" id="email" name="email" class="form-control rounded-3" value="<%= user.email %>" required>
+                        <div class="invalid-feedback">Please provide a valid email address.</div>
+                    </div>
+                    <button type="submit" class="btn hb-btn-primary rounded-pill px-4">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
