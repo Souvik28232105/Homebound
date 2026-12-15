@@ -7,9 +7,6 @@ HomeBound is a full-stack vacation rental and travel stay platform built for tra
 ## Live Website
 
 - **Live App (Vercel):** https://homebound-gules.vercel.app
-- **Backend Service (Render):** https://homebound-bs5w.onrender.com
-- **Health Check:** https://homebound-bs5w.onrender.com/health
-
 ---
 
 ## What You Can Do
