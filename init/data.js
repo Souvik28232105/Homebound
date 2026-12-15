@@ -215,7 +215,7 @@ const sampleListings = [
     title: "Peaceful Coffee Estate Stay",
     description: "Nestled inside a private Coorg coffee plantation, complete with estate walks, ensuite bathroom, country kitchen, and lush misty hill views.",
     ...buildGallery(
-      "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=900&q=80",
       BATHROOM_MOD,
       KITCHEN_WARM,
       "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=80"
