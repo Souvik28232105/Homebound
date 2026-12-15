@@ -60,7 +60,7 @@
         : (listing.image && listing.image.url
             ? [listing.image]
             : [{ url: 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }]); %>
-    <div id="listingGallery" class="carousel slide listing-gallery shadow-sm mb-5" data-bs-ride="carousel">
+    <div id="listingGallery" class="carousel slide listing-gallery shadow-sm mb-3" data-bs-ride="carousel">
         <% if (galleryImages.length > 1) { %>
             <div class="carousel-indicators">
                 <% galleryImages.forEach((image, index) => { %>
@@ -86,6 +86,29 @@
         <% } %>
     </div>
 
+    <% if (galleryImages.length > 1) { %>
+        <% const photoLabels = ['Main Stay', 'Bathroom', 'Kitchen', 'Scenic View']; %>
+        <div class="d-flex gap-2 overflow-auto flex-nowrap pb-2 mb-5" aria-label="Property photo gallery thumbnails">
+            <% galleryImages.forEach((image, index) => { %>
+                <button
+                    type="button"
+                    data-bs-target="#listingGallery"
+                    data-bs-slide-to="<%= index %>"
+                    class="btn p-0 border rounded-3 overflow-hidden flex-shrink-0 position-relative"
+                    style="width: 140px; height: 92px;"
+                    aria-label="View <%= photoLabels[index] || ('Photo ' + (index + 1)) %>"
+                >
+                    <img src="<%= image.url %>" alt="<%= photoLabels[index] || ('Photo ' + (index + 1)) %>" class="w-100 h-100" style="object-fit: cover;">
+                    <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-2 py-1 text-start" style="background: linear-gradient(transparent, rgba(0,0,0,0.72)); font-size: 0.7rem;">
+                        <%= photoLabels[index] || ('Photo ' + (index + 1)) %>
+                    </span>
+                </button>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="mb-5"></div>
+    <% } %>
+
     <!-- Main 2-Column Content -->
     <div class="row g-5">
         <!-- Left Column: Details, Map, Reviews -->
@@ -110,7 +133,13 @@
                         </form>
                     <% } %>
                 </div>
-                <p class="mb-0 lh-lg"><%= listing.description %></p>
+                <h5 class="fw-bold mb-2">About this space</h5>
+                <p class="mb-3 lh-lg"><%= listing.description %></p>
+                <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                    <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);"><i class="fa-solid fa-bath text-danger me-1"></i>Private Bathroom</span>
+                    <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);"><i class="fa-solid fa-kitchen-set text-danger me-1"></i>Equipped Kitchen</span>
+                    <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);"><i class="fa-solid fa-mountain-sun text-danger me-1"></i>Scenic View</span>
+                </div>
             </div>
 
             <!-- Map Container -->

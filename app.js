@@ -49,8 +49,9 @@ if (isProduction && !process.env.SECRET) {
 }
 
 main()
-    .then(() => {
+    .then(async () => {
         console.log("Connected to DB successfully!");
+        await syncSeedGalleries();
     })
     .catch((err) => {
         console.log("DB Connection Error:", err);
@@ -58,6 +59,36 @@ main()
 
 async function main() {
     await mongoose.connect(dbUrl);
+}
+
+// Upgrade existing single-photo seed listings with full subject-matched galleries
+async function syncSeedGalleries() {
+    try {
+        const ListingModel = require("./models/listing.js");
+        const { data: seedData } = require("./init/data.js");
+        let updated = 0;
+        for (const item of seedData) {
+            const res = await ListingModel.updateMany(
+                {
+                    title: item.title,
+                    $or: [{ images: { $exists: false } }, { "images.1": { $exists: false } }]
+                },
+                {
+                    $set: {
+                        image: item.image,
+                        images: item.images,
+                        description: item.description
+                    }
+                }
+            );
+            updated += res.modifiedCount || 0;
+        }
+        if (updated > 0) {
+            console.log(`Synced multi-photo galleries for ${updated} seed listing(s).`);
+        }
+    } catch (err) {
+        console.warn("Seed gallery sync skipped:", err.message);
+    }
 }
 
 // Configuration & Basic Middleware
