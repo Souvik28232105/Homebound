@@ -642,8 +642,22 @@ html[data-theme="dark"] .table {
 }
 
 .show-img {
-    height: 440px;
+    height: 460px;
+    width: 100%;
     object-fit: cover;
+    object-position: center;
+}
+
+@media (max-width: 991.98px) {
+    .show-img {
+        height: 340px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .show-img {
+        height: 250px;
+    }
 }
 
 .listing-gallery,
@@ -651,6 +665,64 @@ html[data-theme="dark"] .table {
 .listing-gallery .carousel-item {
     border-radius: 1.25rem;
     overflow: hidden;
+}
+
+.hb-side-preview-card {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    height: 144px;
+    border: 1px solid var(--hb-border);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hb-side-preview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--hb-shadow-md);
+    border-color: var(--hb-accent);
+}
+
+.hb-side-preview-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.hb-side-preview-card:hover img {
+    transform: scale(1.04);
+}
+
+.hb-thumb-strip {
+    scrollbar-width: thin;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+.hb-thumb-btn {
+    width: 156px;
+    height: 102px;
+    scroll-snap-align: start;
+    border-radius: 0.9rem !important;
+    border: 2px solid var(--hb-border) !important;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hb-thumb-btn img {
+    transition: transform 0.35s ease;
+}
+
+.hb-thumb-btn:hover img {
+    transform: scale(1.06);
+}
+
+.hb-thumb-btn:hover,
+.hb-thumb-btn.active {
+    border-color: var(--hb-accent) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(254, 66, 77, 0.24);
 }
 
 .gallery-count {
