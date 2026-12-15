@@ -3,12 +3,6 @@
 HomeBound is a full-stack vacation rental and travel stay platform built for travelers who want more than just a place to sleep. Whether it's a quiet mountain cabin, a backwater houseboat, or a sunlit beach villa, HomeBound connects guests directly with hosts—complete with real-time pricing, interactive maps, and a built-in host dashboard.
 
 ---
-
-## Live Website
-
-- **Live App (Vercel):** https://homebound-gules.vercel.app
----
-
 ## What You Can Do
 
 - **Dedicated Landing Page & Marketplace:** Brand landing page at `/` with featured destinations and previews, plus the full marketplace at `/explore` (and `/listings`).
