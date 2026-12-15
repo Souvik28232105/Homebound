@@ -140,10 +140,22 @@ module.exports.showListing = async (req, res) => {
     res.render("listings/show.ejs", { listing, inWishlist });
 };
 
+async function uploadSectionFiles(files, section) {
+    if (!files || !files.length) return [];
+    const uploaded = await Promise.all(files.map(uploadFile));
+    return uploaded.map((img) => ({ ...img, section }));
+}
+
 // 4. Create Listing Controller
 module.exports.createListing = async (req, res) => {
     // Sanitize listing data to only allow fields we want
     const { title, description, location, country, price, category } = req.body.listing;
+
+    const coverFiles = (req.files && (req.files['listing[coverImage]'] || req.files['listing[image]'])) || [];
+    if (!coverFiles.length) {
+        req.flash("error", "Please upload at least one Cover Image.");
+        return res.redirect("/listings/new");
+    }
 
     const newListing = new Listing({
         title,
@@ -156,11 +168,21 @@ module.exports.createListing = async (req, res) => {
 
     newListing.owner = req.user._id;
 
-    // Handle Property Image Upload (Multer req.files)
-    if (req.files && req.files['listing[image]']) {
-        newListing.images = await Promise.all(req.files['listing[image]'].map(uploadFile));
-        newListing.image = newListing.images[0];
-    }
+    // Upload Property Photos by Section (Cover required, Kitchen/Bathroom/Others optional, 1-10 each)
+    const [coverUploaded, kitchenUploaded, bathroomUploaded, otherUploaded] = await Promise.all([
+        uploadSectionFiles(coverFiles, "Cover"),
+        uploadSectionFiles(req.files?.['listing[kitchenImages]'], "Kitchen"),
+        uploadSectionFiles(req.files?.['listing[bathroomImages]'], "Bathroom"),
+        uploadSectionFiles(req.files?.['listing[otherImages]'], "Others")
+    ]);
+
+    newListing.images = [
+        ...coverUploaded,
+        ...kitchenUploaded,
+        ...bathroomUploaded,
+        ...otherUploaded
+    ];
+    newListing.image = newListing.images[0];
 
     // Handle Owner Payment QR Code Upload (Multer req.files)
     if (req.files && req.files['listing[qrCode]']) {
@@ -272,18 +294,21 @@ module.exports.updateListing = async (req, res) => {
         }
     }
 
-    // Replace only the cover photo when the owner selects a new cover.
-    if (req.files && req.files['listing[coverImage]']) {
-        const coverImage = await uploadFile(req.files['listing[coverImage]'][0]);
-        if (galleryImages.length > 0) galleryImages[0] = coverImage;
-        else galleryImages.unshift(coverImage);
+    // Add new Cover images (1-10) at the front when uploaded
+    if (req.files && req.files['listing[coverImage]']?.length) {
+        const coverUploads = await uploadSectionFiles(req.files['listing[coverImage]'], "Cover");
+        galleryImages = [...coverUploads, ...galleryImages];
     }
 
-    // Add selected photos to the existing gallery.
-    if (req.files && req.files['listing[image]']) {
-        const additionalImages = await Promise.all(req.files['listing[image]'].map(uploadFile));
-        galleryImages.push(...additionalImages);
-    }
+    // Append optional Kitchen, Bathroom, Others, or legacy extra images
+    const [kitchenUploads, bathroomUploads, otherUploads, legacyUploads] = await Promise.all([
+        uploadSectionFiles(req.files?.['listing[kitchenImages]'], "Kitchen"),
+        uploadSectionFiles(req.files?.['listing[bathroomImages]'], "Bathroom"),
+        uploadSectionFiles(req.files?.['listing[otherImages]'], "Others"),
+        uploadSectionFiles(req.files?.['listing[image]'], "Others")
+    ]);
+
+    galleryImages.push(...kitchenUploads, ...bathroomUploads, ...otherUploads, ...legacyUploads);
 
     listing.images = galleryImages;
     listing.image = galleryImages[0] || { url: "", filename: "" };

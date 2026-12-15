@@ -17,12 +17,33 @@
           <div class="invalid-feedback">Please enter a short description.</div>
         </div>
 
-        <!-- Property Gallery -->
-        <div class="mb-3">
-          <label for="image" class="form-label fw-semibold">Upload Property Photos</label>
-          <input id="image" name="listing[image]" type="file" class="form-control" accept="image/png,image/jpeg" multiple required />
-          <div class="form-text">Choose 1 to 10 JPG or PNG photos. The first photo becomes the cover image.</div>
-          <div class="invalid-feedback">Please upload at least one property photo (JPG or PNG).</div>
+        <!-- Property Gallery by Section -->
+        <div class="card rounded-4 p-3 p-md-4 mb-4 border">
+          <h5 class="fw-bold mb-1"><i class="fa-regular fa-images text-danger me-2"></i>Upload Property Photos</h5>
+          <p class="text-muted small mb-3">Upload 1 to 10 JPG or PNG photos per section. Cover Image is required; Kitchen, Bathroom, and Others are optional.</p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="coverImage" class="form-label fw-semibold">Cover Image <span class="text-danger">*</span></label>
+              <input id="coverImage" name="listing[coverImage]" type="file" class="form-control" accept="image/png,image/jpeg" multiple required />
+              <div class="form-text">1 to 10 photos (main exterior/rooms).</div>
+              <div class="invalid-feedback">Please upload at least one Cover Image (JPG or PNG).</div>
+            </div>
+            <div class="col-md-6">
+              <label for="kitchenImages" class="form-label fw-semibold">Kitchen <span class="text-muted fw-normal small">(Optional)</span></label>
+              <input id="kitchenImages" name="listing[kitchenImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple />
+              <div class="form-text">Up to 10 kitchen photos.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="bathroomImages" class="form-label fw-semibold">Bathroom <span class="text-muted fw-normal small">(Optional)</span></label>
+              <input id="bathroomImages" name="listing[bathroomImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple />
+              <div class="form-text">Up to 10 bathroom photos.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="otherImages" class="form-label fw-semibold">Others <span class="text-muted fw-normal small">(Optional)</span></label>
+              <input id="otherImages" name="listing[otherImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple />
+              <div class="form-text">Up to 10 scenic views, balconies, or amenities.</div>
+            </div>
+          </div>
         </div>
 
         <!-- Owner Payment QR Code Upload Field (Optional) -->
