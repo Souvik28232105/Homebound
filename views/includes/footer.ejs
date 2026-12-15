@@ -2,14 +2,14 @@
     <div class="container">
         <div class="row align-items-center gy-3 text-center text-md-start">
             <div class="col-md-4">
-                <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2">
-                    <span class="homebound-mark" style="width: 2rem; height: 2rem; font-size: 1rem; border-radius: 8px;">H</span>
-                    <span class="fw-bold" style="color: var(--hb-text);">HomeBound</span>
-                </div>
+                <a href="/" class="d-inline-flex align-items-center justify-content-center justify-content-md-start gap-2 text-decoration-none">
+                    <%- include("./logo-mark.ejs", { sizeClass: "homebound-mark-sm" }) %>
+                    <span class="fw-bold hb-serif fs-5" style="color: var(--hb-text);">HomeBound</span>
+                </a>
                 <p class="small mb-0 mt-1">Stay. Explore. Belong. Curated stays around the world.</p>
             </div>
             <div class="col-md-4 text-center">
-                <span class="small">&copy; <%= new Date().getFullYear() %> HomeBound Private Limited &middot; <a href="/about">About</a></span>
+                <span class="small">&copy; <%= new Date().getFullYear() %> HomeBound Private Limited &middot; <a href="/explore">Explore</a> &middot; <a href="/about">About</a></span>
             </div>
             <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-end gap-3 fs-5">
                 <a href="/listings" aria-label="Facebook"><i class="fa-brands fa-square-facebook"></i></a>

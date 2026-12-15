@@ -29,10 +29,27 @@ const bookingSchema = new Schema({
         type: Number,
         required: true,
     },
+    basePrice: {
+        type: Number,
+    },
+    gstAmount: {
+        type: Number,
+    },
+    status: {
+        type: String,
+        enum: ["confirmed", "cancelled"],
+        default: "confirmed",
+    },
+    cancelledAt: {
+        type: Date,
+    },
     createdAt: {
         type: Date,
         default: Date.now,
     }
 });
+
+bookingSchema.index({ listing: 1, checkIn: 1, checkOut: 1 });
+bookingSchema.index({ user: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Booking", bookingSchema);

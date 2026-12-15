@@ -7,25 +7,24 @@ async function uploadFile(file) {
     if (!useCloudinary) return localImage;
 
     try {
-        return await new Promise((resolve, reject) => {
-            const stream = cloudinary.uploader.upload_stream(
-                { folder: "homebound_DEV", resource_type: "image" },
-                (error, result) => {
-                    if (error) return reject(error);
-                    resolve({ url: result.secure_url, filename: result.public_id });
-                }
-            );
-            stream.end(file.buffer);
+        const result = await cloudinary.uploader.upload(file.path, {
+            folder: "homebound_DEV",
+            resource_type: "image"
         });
+        return { url: result.secure_url, filename: result.public_id };
     } catch (error) {
         console.warn("Cloudinary upload failed; using local image storage instead.", error.message);
         return localImage;
     }
 }
 
-// 1. Index Route with Search & Category Filter
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// 1. Index Route with Search, Category, Price Range, Sorting & Pagination
 module.exports.index = async (req, res) => {
-    const { category, q } = req.query; // q = search query
+    const { category, q, minPrice, maxPrice, sort, page } = req.query;
     let filter = {};
 
     // Category Filter
@@ -34,29 +33,78 @@ module.exports.index = async (req, res) => {
     }
 
     // Search Filter (Title, Location, Country)
-    if (q) {
+    if (q && q.trim()) {
+        const safeRegex = new RegExp(escapeRegex(q.trim()), "i");
         filter.$or = [
-            { title: { $regex: q, $options: "i" } },
-            { location: { $regex: q, $options: "i" } },
-            { country: { $regex: q, $options: "i" } }
+            { title: safeRegex },
+            { location: safeRegex },
+            { country: safeRegex }
         ];
     }
 
-    const allListings = await Listing.find(filter);
+    // Price Range Filter
+    const parsedMin = minPrice !== undefined && minPrice !== "" ? Number(minPrice) : null;
+    const parsedMax = maxPrice !== undefined && maxPrice !== "" ? Number(maxPrice) : null;
+    if ((parsedMin !== null && !Number.isNaN(parsedMin) && parsedMin >= 0) ||
+        (parsedMax !== null && !Number.isNaN(parsedMax) && parsedMax >= 0)) {
+        filter.price = {};
+        if (parsedMin !== null && !Number.isNaN(parsedMin) && parsedMin >= 0) {
+            filter.price.$gte = parsedMin;
+        }
+        if (parsedMax !== null && !Number.isNaN(parsedMax) && parsedMax >= 0) {
+            filter.price.$lte = parsedMax;
+        }
+    }
 
-    // Add wishlist status for each listing if user is logged in
+    // Sort Order
+    let sortOption = { _id: -1 }; // newest first
+    if (sort === "price_asc") sortOption = { price: 1 };
+    else if (sort === "price_desc") sortOption = { price: -1 };
+
+    const perPage = 12;
+    const currentPage = Math.max(1, parseInt(page, 10) || 1);
+
+    const totalCount = await Listing.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
+    const safePage = Math.min(currentPage, totalPages);
+
+    const allListings = await Listing.find(filter)
+        .populate({ path: "reviews", select: "rating" })
+        .sort(sortOption)
+        .skip((safePage - 1) * perPage)
+        .limit(perPage)
+        .lean();
+
+    // Compute rating summary & wishlist status
+    let wishlistIds = new Set();
     if (req.user) {
-        const userWishlist = await Wishlist.find({ user: req.user._id }).select('listing');
-        const wishlistIds = new Set(userWishlist.map(w => w.listing.toString()));
-        allListings.forEach(listing => {
-            listing.inWishlist = wishlistIds.has(listing._id.toString());
-        });
+        const userWishlist = await Wishlist.find({ user: req.user._id }).select("listing").lean();
+        wishlistIds = new Set(userWishlist.map(w => w.listing.toString()));
+    }
+
+    allListings.forEach(listing => {
+        const reviews = listing.reviews || [];
+        listing.reviewsCount = reviews.length;
+        listing.avgRating = reviews.length > 0
+            ? (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1)
+            : null;
+        listing.inWishlist = wishlistIds.has(listing._id.toString());
+    });
+
+    if (sort === "rating") {
+        allListings.sort((a, b) => (parseFloat(b.avgRating) || 0) - (parseFloat(a.avgRating) || 0));
     }
 
     res.render("listings/index.ejs", {
         allListings,
-        activeCategory: category,
-        searchQuery: q || ""
+        totalCount,
+        currentPage: safePage,
+        totalPages,
+        activeCategory: category || "",
+        searchQuery: q || "",
+        minPrice: minPrice || "",
+        maxPrice: maxPrice || "",
+        activeSort: sort || "newest"
     });
 };
 
@@ -185,6 +233,7 @@ module.exports.updateListing = async (req, res) => {
 
     // Safely assign text fields
     const { title, description, location, country, price, category } = req.body.listing;
+    const locationChanged = (location && location !== listing.location) || (country && country !== listing.country);
     if (title) listing.title = title;
     if (description) listing.description = description;
     if (location) listing.location = location;
@@ -200,8 +249,8 @@ module.exports.updateListing = async (req, res) => {
         : (listing.image && listing.image.url ? [listing.image] : []);
     galleryImages = galleryImages.filter((image) => !removeImages.includes(image.url));
 
-    // Fetch NEW Coordinates if Location/Country was updated
-    if (location || country) {
+    // Fetch NEW Coordinates only if Location/Country was updated
+    if (locationChanged) {
         try {
             let locationQuery = encodeURIComponent(`${listing.location}, ${listing.country || ''}`);
             let geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${locationQuery}`, {
@@ -253,8 +302,7 @@ module.exports.updateListing = async (req, res) => {
 // 7. Destroy Listing
 module.exports.destroyListing = async (req, res) => {
     let { id } = req.params;
-    let deleteListing = await Listing.findByIdAndDelete(id);
-    console.log(deleteListing);
+    await Listing.findByIdAndDelete(id);
     req.flash("success", "Listing Deleted!");
     return res.redirect("/listings");
 };

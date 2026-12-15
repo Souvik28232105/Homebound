@@ -19,8 +19,8 @@
         margin-left: auto;
     }
     .message-received {
-        background: #f3f4f6;
-        color: #1f2937;
+        background: var(--hb-surface-alt);
+        color: var(--hb-text);
         border-bottom-left-radius: 0.35rem;
     }
     .message-time {
@@ -40,14 +40,14 @@
         gap: 1rem;
     }
     .message-input-area {
-        border-top: 1px solid #e5e7eb;
+        border-top: 1px solid var(--hb-border);
         padding: 1rem 1.5rem;
-        background: white;
+        background: var(--hb-surface);
     }
     .chat-header {
         padding: 1rem 1.5rem;
-        border-bottom: 1px solid #e5e7eb;
-        background: white;
+        border-bottom: 1px solid var(--hb-border);
+        background: var(--hb-surface);
         position: sticky;
         top: 0;
         z-index: 10;
@@ -91,11 +91,11 @@
         left: 0;
         right: 0;
         height: 1px;
-        background: #e5e7eb;
+        background: var(--hb-border);
         z-index: -1;
     }
     .date-divider span {
-        background: white;
+        background: var(--hb-bg);
         padding: 0 1rem;
     }
 </style>
@@ -135,17 +135,22 @@
                     <div class="avatar-placeholder flex-shrink-0"><%= conversation.listing?.title?.charAt(0) || '🏠' %></div>
                 <% } %>
                 <div class="flex-grow-1 min-w-0">
-                    <a href="/listings/<%= conversation.listing?._id %>" class="listing-link-chat fw-semibold text-truncate d-block">
-                        <%= conversation.listing?.title || 'General Inquiry' %>
-                    </a>
+                    <% if (conversation.listing) { %>
+                        <a href="/listings/<%= conversation.listing._id %>" class="listing-link-chat fw-semibold text-truncate d-block">
+                            <%= conversation.listing.title %>
+                        </a>
+                    <% } else { %>
+                        <span class="fw-semibold text-truncate d-block">General Inquiry</span>
+                    <% } %>
                     <small class="text-muted">
-                        Chatting with <b><%= otherParticipant?.username %></b>
-                        <% if(conversation.isHost) { %> (Guest) <% } else { %> (Host) <% } %>
+                        Chatting with <b><%= otherParticipant?.username || 'User' %></b>
                     </small>
                 </div>
-                <a href="/listings/<%= conversation.listing?._id %>" class="btn btn-sm btn-outline-primary d-none d-md-inline-flex">
-                    <i class="fa-solid fa-home me-1"></i>View Listing
-                </a>
+                <% if (conversation.listing) { %>
+                    <a href="/listings/<%= conversation.listing._id %>" class="btn btn-sm btn-outline-primary d-none d-md-inline-flex">
+                        <i class="fa-solid fa-home me-1"></i>View Listing
+                    </a>
+                <% } %>
             </div>
 
             <!-- Messages -->

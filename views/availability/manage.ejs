@@ -503,36 +503,36 @@
                     ${Array.from({length: daysInMonth}, (_, i) => {
                         const day = i + 1;
                         const dayDate = new Date(date.getFullYear(), date.getMonth(), day);
-                        const dayStr = dayDate.toISOString().split('T')[0];
+                        const dayStr = `${dayDate.getFullYear()}-${String(dayDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
                         let classes = 'calendar-day';
                         let title = '';
 
-                        // Check blocked
+                        // Check blocked (compare YYYY-MM-DD strings to avoid timezone shifts)
                         const isBlocked = blockedDates.some(b => {
-                            const start = new Date(b.startDate);
-                            const end = new Date(b.endDate);
-                            return dayDate >= start && dayDate <= end;
+                            const start = new Date(b.startDate).toISOString().split('T')[0];
+                            const end = new Date(b.endDate).toISOString().split('T')[0];
+                            return dayStr >= start && dayStr <= end;
                         });
-                        if (isBlocked) { classes += ' blocked'; title += 'Blocked\\n'; }
+                        if (isBlocked) { classes += ' blocked'; title += 'Blocked\n'; }
 
                         // Check booked
                         const isBooked = bookings.some(b => {
-                            const start = new Date(b.checkIn);
-                            const end = new Date(b.checkOut);
-                            return dayDate >= start && dayDate < end; // check-out day not included
+                            const start = new Date(b.checkIn).toISOString().split('T')[0];
+                            const end = new Date(b.checkOut).toISOString().split('T')[0];
+                            return dayStr >= start && dayStr < end; // check-out day not included
                         });
-                        if (isBooked) { classes += ' booked'; title += 'Booked\\n'; }
+                        if (isBooked) { classes += ' booked'; title += 'Booked\n'; }
 
                         // Check pricing
                         const hasPricing = pricingRules.some(r => {
                             if (!r.isActive) return false;
-                            const start = new Date(r.startDate);
-                            const end = new Date(r.endDate);
-                            return dayDate >= start && dayDate <= end &&
+                            const start = new Date(r.startDate).toISOString().split('T')[0];
+                            const end = new Date(r.endDate).toISOString().split('T')[0];
+                            return dayStr >= start && dayStr <= end &&
                                 (r.daysOfWeek.length === 0 || r.daysOfWeek.includes(dayDate.getDay()));
                         });
-                        if (hasPricing) { classes += ' pricing'; title += 'Special Pricing\\n'; }
+                        if (hasPricing) { classes += ' pricing'; title += 'Special Pricing\n'; }
 
                         // Today
                         if (dayDate.toDateString() === today.toDateString()) { classes += ' today'; }

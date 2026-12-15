@@ -42,17 +42,18 @@ module.exports.showDashboard = async (req, res) => {
         (l.reviews || []).map(r => ({ ...r, listingId: l._id.toString() }))
     );
 
-    // Calculate Stats
+    // Calculate Stats (exclude cancelled bookings from revenue & occupancy)
+    const activeBookings = allBookings.filter(b => b.status !== "cancelled");
     const totalListings = listings.length;
-    const totalBookings = allBookings.length;
-    const totalRevenue = allBookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+    const totalBookings = activeBookings.length;
+    const totalRevenue = activeBookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
     const avgRating = validReviews.length > 0
         ? (validReviews.reduce((sum, r) => sum + r.rating, 0) / validReviews.length).toFixed(1)
         : 0;
 
     // Occupancy Rate (last 30 days)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const recentBookings = allBookings.filter(b => new Date(b.checkIn) >= thirtyDaysAgo);
+    const recentBookings = activeBookings.filter(b => new Date(b.checkIn) >= thirtyDaysAgo);
     const totalPossibleNights = listings.length * 30;
     const bookedNights = recentBookings.reduce((sum, b) => {
         const start = new Date(b.checkIn);
@@ -60,7 +61,7 @@ module.exports.showDashboard = async (req, res) => {
         return sum + Math.ceil((end - start) / (1000 * 60 * 60 * 24));
     }, 0);
     const occupancyRate = totalPossibleNights > 0
-        ? ((bookedNights / totalPossibleNights) * 100).toFixed(1)
+        ? Math.min(100, (bookedNights / totalPossibleNights) * 100).toFixed(1)
         : 0;
 
     // Monthly Revenue (last 6 months)
@@ -71,7 +72,7 @@ module.exports.showDashboard = async (req, res) => {
         const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
         const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
 
-        const monthBookings = allBookings.filter(b => {
+        const monthBookings = activeBookings.filter(b => {
             const checkIn = new Date(b.checkIn);
             return checkIn >= monthStart && checkIn <= monthEnd;
         });
@@ -85,7 +86,7 @@ module.exports.showDashboard = async (req, res) => {
 
     // Listing Performance
     const listingPerformance = listings.map(listing => {
-        const listingBookings = allBookings.filter(b => b.listing && b.listing._id.toString() === listing._id.toString());
+        const listingBookings = activeBookings.filter(b => b.listing && b.listing._id.toString() === listing._id.toString());
         const listingReviews = validReviews.filter(r => r.listingId === listing._id.toString());
         const listingRevenue = listingBookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
         const listingAvgRating = listingReviews.length > 0

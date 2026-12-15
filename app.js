@@ -29,6 +29,7 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const bookingRouter = require("./routes/booking.js");
+const bookingsRouter = require("./routes/bookings.js");
 const wishlistRouter = require("./routes/wishlist.js");
 const dashboardRouter = require("./routes/dashboard.js");
 const availabilityRouter = require("./routes/availability.js");
@@ -60,12 +61,22 @@ async function main() {
 }
 
 // Configuration & Basic Middleware
+app.disable("x-powered-by");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
+
+// Basic Security Headers
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    next();
+});
 
 // Session Store Setup
 // An ephemeral secret is acceptable for local development only. Production
@@ -116,13 +127,26 @@ app.use((req, res, next) => {
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
     res.locals.mapToken = process.env.MAP_TOKEN;
+    res.locals.currentPath = req.path;
     next();
 });
 
-// Root Route
-app.get("/", (req, res) => {
-    res.redirect("/listings");
-});
+const Listing = require("./models/listing.js");
+const listingController = require("./controllers/listings.js");
+const wrapAsync = require("./utils/wrapAsync.js");
+
+// Root Route -> Dedicated Landing Page
+app.get("/", wrapAsync(async (req, res) => {
+    const featuredListings = await Listing.find({})
+        .sort({ _id: -1 })
+        .limit(3)
+        .select("title price location country category image")
+        .lean();
+    res.render("landing.ejs", { featuredListings });
+}));
+
+// Main Marketplace Application Route
+app.get("/explore", wrapAsync(listingController.index));
 
 // About Route
 app.get("/about", (req, res) => {
@@ -133,6 +157,7 @@ app.get("/about", (req, res) => {
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/listings/:id/book", bookingRouter);
+app.use("/bookings", bookingsRouter);
 app.use("/listings/:id/availability", availabilityRouter);
 app.use("/", userRouter);
 app.use("/", wishlistRouter);
@@ -146,8 +171,13 @@ app.use((req, res, next) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
+    if (err.name === "CastError") {
+        err = new ExpressError(404, "The requested resource could not be found.");
+    } else if (err.name === "ValidationError") {
+        err = new ExpressError(400, err.message);
+    }
     let { statusCode = 500, message = "Something went wrong!" } = err;
-    res.status(statusCode).render("error.ejs", { message });
+    res.status(statusCode).render("error.ejs", { statusCode, message });
 });
 
 // Port setup

@@ -71,7 +71,7 @@ module.exports.showConversation = async (req, res) => {
     await conversation.markAsRead(userId);
 
     // Get all conversations for sidebar
-    const conversations = await Conversation.find({ participants: userId })
+    const rawConversations = await Conversation.find({ participants: userId })
         .populate({
             path: "listing",
             select: "title image"
@@ -82,6 +82,11 @@ module.exports.showConversation = async (req, res) => {
         })
         .sort({ lastMessageAt: -1 })
         .lean();
+
+    const conversations = rawConversations.map(conv => ({
+        ...conv,
+        otherParticipant: conv.participants.find(p => p._id.toString() !== userId.toString())
+    }));
 
     const otherParticipant = conversation.participants.find(p => p._id.toString() !== userId.toString());
 
@@ -101,6 +106,10 @@ module.exports.startConversation = async (req, res) => {
     const listing = await Listing.findById(id).populate("owner");
     if (!listing) {
         throw new ExpressError(404, "Listing not found!");
+    }
+    if (!listing.owner) {
+        req.flash("error", "Host information is unavailable for this listing.");
+        return res.redirect(`/listings/${id}`);
     }
 
     const hostId = listing.owner._id;
