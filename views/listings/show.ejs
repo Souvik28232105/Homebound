@@ -13,16 +13,27 @@
                 <span class="text-muted small">
                     <i class="fa-solid fa-location-dot text-danger me-1"></i><%= listing.location %>, <%= listing.country %>
                 </span>
+                <% if (listing.reviews && listing.reviews.length > 0) { %>
+                    <% const avgShowRating = (listing.reviews.reduce((s, r) => s + (r.rating || 0), 0) / listing.reviews.length).toFixed(1); %>
+                    <span class="small fw-semibold ms-2">
+                        <i class="fa-solid fa-star text-warning me-1"></i><%= avgShowRating %> (<%= listing.reviews.length %> <%= listing.reviews.length === 1 ? 'review' : 'reviews' %>)
+                    </span>
+                <% } %>
             </div>
             <h1 class="fw-bold mb-0" style="font-size: clamp(1.6rem, 3vw, 2.3rem);"><%= listing.title %></h1>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <% if(currUser && listing.owner && !listing.owner._id.equals(currUser._id)) { %>
-                <form action="/listings/<%= listing._id %>/wishlist" method="POST" class="d-inline">
-                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4 py-2 d-flex align-items-center gap-2 wishlist-btn-show">
+            <% if(!currUser || (listing.owner && !listing.owner._id.equals(currUser._id))) { %>
+                <form action="/listings/<%= listing._id %>/wishlist" method="POST" class="d-inline js-wishlist-show-form">
+                    <button
+                        type="submit"
+                        class="btn btn-outline-danger rounded-pill px-4 py-2 d-flex align-items-center gap-2 wishlist-btn-show <%= inWishlist ? 'is-wishlisted' : '' %>"
+                        aria-label="<%= inWishlist ? 'Remove from wishlist' : 'Add to wishlist' %>"
+                        aria-pressed="<%= inWishlist ? 'true' : 'false' %>"
+                    >
                         <i class="fa<%= inWishlist ? '-solid' : '-regular' %> fa-heart"></i>
-                        <span class="fw-semibold"><%= inWishlist ? 'Saved' : 'Save' %></span>
+                        <span class="fw-semibold js-wishlist-label"><%= inWishlist ? 'Saved' : 'Save' %></span>
                     </button>
                 </form>
             <% } %>
@@ -112,13 +123,13 @@
             <!-- Review Section -->
             <div class="card p-4 rounded-4">
                 <h4 class="fw-bold mb-3"><i class="fa-solid fa-star text-warning me-2"></i>Guest Reviews</h4>
-                <% if(currUser) { %>
+                <% if(currUser && (!listing.owner || !listing.owner._id.equals(currUser._id))) { %>
                     <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation mb-4 pb-4 border-bottom" novalidate>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Your Rating</label>
                             <fieldset class="starability-slot" aria-label="Rating">
-                                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
-                                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="5" aria-label="No rating." />
+                                <input type="radio" id="first-rate5" name="review[rating]" value="5" checked />
                                 <label for="first-rate5" title="Amazing" aria-label="5 stars"></label>
                                 <input type="radio" id="first-rate4" name="review[rating]" value="4" />
                                 <label for="first-rate4" title="Very good" aria-label="4 stars"></label>
@@ -204,6 +215,7 @@
                             </div>
 
                             <!-- Price Breakdown -->
+                            <div id="availability-warning" class="alert alert-danger py-2 px-3 mb-3 small rounded-3" style="display: none;"></div>
                             <div id="price-summary" class="mb-3 p-3 hb-price-breakdown" style="display: none;">
                                 <div id="min-stay-warning" class="alert alert-warning py-2 px-3 mb-2 small rounded-3" style="display: none;"></div>
                                 <div class="d-flex justify-content-between small text-muted mb-1">
@@ -299,6 +311,7 @@
 
     let currentCalculatedTotal = 0;
     let currentNights = 0;
+    let currentDatesValid = true;
 
     if (checkInInput && checkOutInput) {
         const todayStr = new Date().toISOString().split("T")[0];
@@ -312,8 +325,10 @@
     }
 
     async function calculateBookingTotal() {
+        const availabilityWarning = document.getElementById("availability-warning");
         if (!checkInInput || !checkOutInput || !checkInInput.value || !checkOutInput.value) {
             if (summaryBox) summaryBox.style.display = "none";
+            if (availabilityWarning) availabilityWarning.style.display = "none";
             return;
         }
 
@@ -332,6 +347,19 @@
 
             currentNights = data.nights;
             currentCalculatedTotal = data.total;
+            currentDatesValid = data.isAvailable !== false && data.minStayMet !== false;
+
+            if (availabilityWarning) {
+                if (data.isAvailable === false && data.unavailableReason) {
+                    availabilityWarning.innerHTML = `<i class="fa-solid fa-circle-exclamation me-1"></i>${data.unavailableReason}`;
+                    availabilityWarning.style.display = "block";
+                } else {
+                    availabilityWarning.style.display = "none";
+                }
+            }
+            if (payModalBtn) {
+                payModalBtn.disabled = !currentDatesValid;
+            }
 
             document.getElementById("night-calc").innerText = "₹" + (data.basePrice / data.nights).toLocaleString('en-IN') + " x " + data.nights + " night" + (data.nights > 1 ? 's' : '');
             document.getElementById("base-price").innerText = "₹" + data.basePrice.toLocaleString('en-IN');
@@ -415,6 +443,33 @@
             bookingForm.submit();
         });
     }
+
+    document.querySelector('.js-wishlist-show-form')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const btn = this.querySelector('button');
+        const icon = btn?.querySelector('i');
+        const label = btn?.querySelector('.js-wishlist-label');
+        try {
+            const res = await fetch(this.action, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' }
+            });
+            if (res.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
+            const data = await res.json();
+            if (data && data.ok && btn && icon && label) {
+                btn.classList.toggle('is-wishlisted', data.inWishlist);
+                btn.setAttribute('aria-pressed', data.inWishlist ? 'true' : 'false');
+                btn.setAttribute('aria-label', data.inWishlist ? 'Remove from wishlist' : 'Add to wishlist');
+                icon.className = `fa${data.inWishlist ? '-solid' : '-regular'} fa-heart`;
+                label.textContent = data.inWishlist ? 'Saved' : 'Save';
+            }
+        } catch (err) {
+            this.submit();
+        }
+    });
 </script>
 
 <script src="/js/map.js"></script>

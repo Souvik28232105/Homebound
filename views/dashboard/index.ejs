@@ -2,15 +2,15 @@
 
 <style>
     .stat-card {
-        border: none;
+        border: 1px solid var(--hb-border);
         border-radius: 1rem;
-        background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
-        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        background: var(--hb-surface);
+        box-shadow: var(--hb-shadow-sm);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .stat-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        box-shadow: var(--hb-shadow-md);
     }
     .stat-icon {
         width: 48px;
@@ -24,10 +24,10 @@
     .stat-value {
         font-size: 2rem;
         font-weight: 700;
-        color: #1f2937;
+        color: var(--hb-text);
     }
     .stat-label {
-        color: #6b7280;
+        color: var(--hb-muted);
         font-size: 0.875rem;
         font-weight: 500;
     }
@@ -53,7 +53,7 @@
         transition: background-color 0.15s ease;
     }
     .booking-row:hover {
-        background-color: #f9fafb;
+        background-color: var(--hb-surface-alt);
     }
     .status-badge {
         font-size: 0.7rem;
@@ -227,10 +227,10 @@
                                     </thead>
                                     <tbody>
                                         <% recentBookings.forEach(booking => { %>
-                                            <tr class="booking-row">
+                                            <tr class="booking-row" style="cursor: pointer;" onclick="window.location='/dashboard/bookings/<%= booking._id %>'">
                                                 <td class="ps-4">
                                                     <div class="d-flex align-items-center gap-3">
-                                                        <div class="avatar-sm bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center">
+                                                        <div class="avatar-sm bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
                                                             <i class="fa-solid fa-user"></i>
                                                         </div>
                                                         <div>
@@ -240,7 +240,8 @@
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <small class="text-muted"><%= booking.listing?.title || 'N/A' %></small>
+                                                    <small class="text-muted d-block"><%= booking.listing?.title || 'N/A' %></small>
+                                                    <span class="status-badge status-<%= booking.status || 'confirmed' %>"><%= booking.status || 'confirmed' %></span>
                                                 </td>
                                                 <td class="text-end pe-4 fw-bold text-danger">₹<%= (booking.totalPrice || 0).toLocaleString("en-IN") %></td>
                                             </tr>

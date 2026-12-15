@@ -65,19 +65,21 @@
                 </a>
             </div>
         <% } else { %>
-            <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+            <div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
                 <% for(let item of wishlistItems) { %>
                     <div class="col">
-                        <a href="/listings/<%= item.listing._id %>" class="text-decoration-none text-dark wishlist-card h-100">
+                        <div class="card wishlist-card h-100 position-relative">
                             <div class="position-relative">
-                                <img
-                                    src="<%= (item.listing.image && item.listing.image.url) ? item.listing.image.url : 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>"
-                                    class="card-img-top wishlist-img"
-                                    alt="<%= item.listing.title %>"
-                                >
+                                <a href="/listings/<%= item.listing._id %>" class="text-decoration-none">
+                                    <img
+                                        src="<%= (item.listing.image && item.listing.image.url) ? item.listing.image.url : 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' %>"
+                                        class="card-img-top wishlist-img w-100"
+                                        alt="<%= item.listing.title %>"
+                                    >
+                                </a>
                                 <!-- Remove from wishlist button -->
-                                <form action="/listings/<%= item.listing._id %>/wishlist" method="POST" class="position-absolute top-0 end-0 m-2">
-                                    <button type="submit" class="remove-btn" title="Remove from wishlist">
+                                <form action="/listings/<%= item.listing._id %>/wishlist" method="POST" class="position-absolute top-0 end-0 m-2" style="z-index: 2;">
+                                    <button type="submit" class="remove-btn" title="Remove from wishlist" aria-label="Remove from wishlist">
                                         <i class="fa-solid fa-xmark fa-sm"></i>
                                     </button>
                                 </form>
@@ -88,15 +90,17 @@
                                 <% } %>
                             </div>
                             <div class="card-body p-3">
-                                <h5 class="card-title mb-1"><%= item.listing.title %></h5>
+                                <a href="/listings/<%= item.listing._id %>" class="text-decoration-none" style="color: var(--hb-text);">
+                                    <h5 class="card-title mb-1"><%= item.listing.title %></h5>
+                                </a>
                                 <p class="card-text text-muted small mb-2">
-                                    <i class="fa-solid fa-location-dot me-1"></i><%= item.listing.location %>, <%= item.listing.country %>
+                                    <i class="fa-solid fa-location-dot me-1 text-danger"></i><%= item.listing.location %>, <%= item.listing.country %>
                                 </p>
                                 <p class="card-text fw-bold text-danger mb-0">
                                     ₹<%= item.listing.price ? item.listing.price.toLocaleString("en-IN") : "0" %> <span class="text-muted fw-normal small">/ night</span>
                                 </p>
                             </div>
-                        </a>
+                        </div>
                     </div>
                 <% } %>
             </div>
