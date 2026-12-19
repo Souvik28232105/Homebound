@@ -12,9 +12,27 @@ module.exports.renderSignupForm = (req, res) => {
 module.exports.signup = async (req, res, next) => {
     try {
         let { username, email, password } = req.body;
-        const newUser = new User({ email, username });
+        const cleanEmail = (email || "").trim().toLowerCase();
+        const cleanName = (username || "").trim();
+
+        if (!cleanName || !cleanEmail || !cleanEmail.includes("@")) {
+            req.flash("error", "Please enter a valid name and email address.");
+            return res.redirect("/signup");
+        }
+        if (!password || password.length < 4) {
+            req.flash("error", "Password must be at least 4 characters long.");
+            return res.redirect("/signup");
+        }
+
+        const existingEmail = await User.findOne({ email: cleanEmail });
+        if (existingEmail) {
+            req.flash("error", "An account with that email already exists. Please log in instead.");
+            return res.redirect("/signup");
+        }
+
+        const newUser = new User({ email: cleanEmail, username: cleanName });
         const registeredUser = await User.register(newUser, password);
-        
+
         // Auto-Login
         req.login(registeredUser, (err) => {
             if (err) return next(err);
