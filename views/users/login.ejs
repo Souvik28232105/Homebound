@@ -11,18 +11,19 @@
                 </div>
 
                 <form action="/login" method="POST" class="needs-validation" novalidate>
-                    <!-- Username -->
+                    <!-- Email Address -->
                     <div class="mb-3">
-                        <label for="username" class="form-label small fw-bold text-muted">USERNAME</label>
+                        <label for="email" class="form-label small fw-bold text-muted">EMAIL ADDRESS</label>
                         <input
-                            name="username"
-                            id="username"
-                            type="text"
+                            name="email"
+                            id="email"
+                            type="email"
                             class="form-control form-control-lg rounded-3 fs-6"
-                            placeholder="Enter your username"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
                             required
                         >
-                        <div class="invalid-feedback">Please enter your username.</div>
+                        <div class="invalid-feedback">Please enter a valid email address.</div>
                     </div>
 
                     <!-- Password -->
@@ -34,6 +35,7 @@
                             type="password"
                             class="form-control form-control-lg rounded-3 fs-6"
                             placeholder="Enter your password"
+                            autocomplete="current-password"
                             required
                         >
                         <div class="invalid-feedback">Please enter your password.</div>
