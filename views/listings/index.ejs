@@ -33,40 +33,47 @@
             return qs ? `/listings?${qs}` : '/listings';
         }
     %>
-    <!-- 2. Clean Modern Category Filter Bar -->
-    <div class="category-filter-bar mb-4">
-        <div class="d-flex align-items-center gap-2 overflow-auto flex-nowrap category-scroll">
+    <!-- 2. Clean Modern Category Filter Bar with Side Scroll Arrows -->
+    <div class="category-filter-bar mb-4 d-flex align-items-center gap-2">
+        <button type="button" class="hb-cat-arrow d-none d-md-inline-flex" id="catScrollPrev" aria-label="Scroll categories left">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="d-flex align-items-center gap-2 overflow-auto flex-nowrap category-scroll flex-grow-1" id="categoryScrollTrack">
             <a href="<%= buildListingUrl({ category: '', page: '' }) %>" class="category-item text-decoration-none text-center <%= !activeCategory ? 'active' : '' %>">
                 <i class="fa-solid fa-compass d-block fs-5 mb-1"></i>
-                <span class="small fw-bold text-uppercase" style="font-size: 0.68rem;">All</span>
+                <span class="small fw-bold" style="font-size: 0.72rem;">All</span>
             </a>
             <% const categories = [
-                { name: 'trending', icon: 'fire' },
-                { name: 'rooms', icon: 'bed' },
-                { name: 'iconic cities', icon: 'mountain-city' },
-                { name: 'mountains', icon: 'mountain' },
-                { name: 'castles', icon: 'fort-awesome' },
-                { name: 'pools', icon: 'person-swimming' },
-                { name: 'camping', icon: 'campground' },
-                { name: 'farms', icon: 'cow' },
-                { name: 'domes', icon: 'igloo' },
-                { name: 'arctic', icon: 'snowflake' },
-                { name: 'boats', icon: 'sailboat' },
-                { name: 'beach', icon: 'umbrella-beach' },
-                { name: 'islands', icon: 'water' },
-                { name: 'tropical', icon: 'sun' },
-                { name: 'deserts', icon: 'sun-plant-wilt' },
-                { name: 'golfing', icon: 'golf-ball-tee' },
-                { name: 'skiing', icon: 'person-skiing' },
-                { name: 'houseboats', icon: 'ship' }
+                { name: 'trending', label: 'Guest Favourites', icon: 'award' },
+                { name: 'rooms', label: 'Homes', icon: 'house' },
+                { name: 'iconic cities', label: 'Heritage Cities', icon: 'landmark' },
+                { name: 'mountains', label: 'Hills & Mist', icon: 'mountain' },
+                { name: 'castles', label: 'Havelis & Palaces', icon: 'chess-rook' },
+                { name: 'pools', label: 'Amazing Pools', icon: 'person-swimming' },
+                { name: 'beach', label: 'Seaside', icon: 'umbrella-beach' },
+                { name: 'houseboats', label: 'Houseboats', icon: 'ship' },
+                { name: 'farms', label: 'Countryside', icon: 'leaf' },
+                { name: 'camping', label: 'Riverside & Cabins', icon: 'campground' },
+                { name: 'deserts', label: 'Desert Camps', icon: 'sun-plant-wilt' },
+                { name: 'islands', label: 'Islands', icon: 'water' },
+                { name: 'domes', label: 'Unique Stays', icon: 'igloo' },
+                { name: 'arctic', label: 'Snow Retreats', icon: 'snowflake' },
+                { name: 'boats', label: 'Lakes & Boats', icon: 'sailboat' },
+                { name: 'tropical', label: 'Tropical', icon: 'sun' },
+                { name: 'golfing', label: 'Golfing', icon: 'golf-ball-tee' },
+                { name: 'skiing', label: 'Skiing', icon: 'person-skiing' }
             ]; %>
+            <% const activeCatObj = categories.find(c => c.name === activeCategory); %>
             <% categories.forEach(cat => { %>
                 <a href="<%= buildListingUrl({ category: cat.name, page: '' }) %>" class="category-item text-decoration-none text-center <%= activeCategory === cat.name ? 'active' : '' %>">
                     <i class="fa-solid fa-<%= cat.icon %> d-block fs-5 mb-1"></i>
-                    <span class="small fw-bold text-uppercase" style="font-size: 0.68rem;"><%= cat.name %></span>
+                    <span class="small fw-bold" style="font-size: 0.72rem;"><%= cat.label %></span>
                 </a>
             <% }) %>
         </div>
+        <button type="button" class="hb-cat-arrow d-none d-md-inline-flex" id="catScrollNext" aria-label="Scroll categories right">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
     </div>
 
     <!-- Filter & Sort Bar -->
@@ -103,9 +110,9 @@
     <!-- 3. Main Listings Grid -->
     <div id="discover-stays" class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
         <div>
-            <span class="text-danger fw-bold small text-uppercase" style="letter-spacing: 0.08em;">Explore</span>
+            <span class="text-danger fw-bold small text-uppercase" style="letter-spacing: 0.08em;">HomeBound Stays</span>
             <h2 class="fw-bold mb-0 mt-1">
-                <%= activeCategory ? activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1) + ' Stays' : 'Discover Stays' %>
+                <%= activeCatObj ? activeCatObj.label : (searchQuery ? 'Homes in ' + searchQuery : 'Popular Homes Across India') %>
             </h2>
         </div>
         <div class="d-flex align-items-center gap-3">
@@ -144,8 +151,11 @@
                                 loading="lazy"
                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';"
                             >
+                            <% if (listing.avgRating >= 4.5 || listing.category === 'trending') { %>
+                                <span class="hb-guest-fav-pill"><i class="fa-solid fa-award text-danger me-1"></i>Guest favourite</span>
+                            <% } %>
                             <% if(listing.category) { %>
-                                <span class="listing-category-pill"><%= listing.category %></span>
+                                <span class="listing-category-pill"><%= (categories.find(c => c.name === listing.category) || {}).label || listing.category %></span>
                             <% } %>
                         </div>
                     </a>
@@ -169,9 +179,12 @@
                                 <a href="/listings/<%= listing._id %>" class="listing-link text-truncate">
                                     <h5 class="card-title fw-bold mb-0 text-truncate"><%= listing.title %></h5>
                                 </a>
-                                <div class="fw-bold text-danger text-nowrap">
+                                <div class="fw-bold text-danger text-nowrap text-end">
                                     ₹<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %>
                                     <span class="small fw-normal text-muted">/night</span>
+                                    <% if (listing.price) { %>
+                                        <div class="small fw-normal text-muted" style="font-size: 0.72rem;">₹<%= (listing.price * 2).toLocaleString("en-IN") %> for 2 nights</div>
+                                    <% } %>
                                 </div>
                             </div>
                             <p class="text-muted small mb-3">
@@ -193,27 +206,32 @@
         <% } %>
     </div>
     <% } %>
-
-    <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
-        <nav aria-label="Listings pagination" class="mb-5">
-            <ul class="pagination justify-content-center gap-1">
-                <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
-                    <a class="page-link rounded-pill px-3" href="<%= buildListingUrl({ page: currentPage - 1 }) %>">Previous</a>
-                </li>
-                <% for (let p = 1; p <= totalPages; p++) { %>
-                    <li class="page-item <%= p === currentPage ? 'active' : '' %>">
-                        <a class="page-link rounded-circle" href="<%= buildListingUrl({ page: p }) %>"><%= p %></a>
-                    </li>
-                <% } %>
-                <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
-                    <a class="page-link rounded-pill px-3" href="<%= buildListingUrl({ page: currentPage + 1 }) %>">Next</a>
-                </li>
-            </ul>
-        </nav>
-    <% } %>
 </div>
 
 <script>
+    // Category bar smooth side-scroll arrow buttons
+    (function() {
+        const track = document.getElementById('categoryScrollTrack');
+        const prevBtn = document.getElementById('catScrollPrev');
+        const nextBtn = document.getElementById('catScrollNext');
+        if (!track || !prevBtn || !nextBtn) return;
+
+        function updateArrowState() {
+            prevBtn.disabled = track.scrollLeft <= 2;
+            nextBtn.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            track.scrollBy({ left: -320, behavior: 'smooth' });
+        });
+        nextBtn.addEventListener('click', () => {
+            track.scrollBy({ left: 320, behavior: 'smooth' });
+        });
+        track.addEventListener('scroll', updateArrowState, { passive: true });
+        window.addEventListener('resize', updateArrowState);
+        updateArrowState();
+    })();
+
     document.querySelectorAll('.js-wishlist-form').forEach(form => {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();

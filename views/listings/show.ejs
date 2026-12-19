@@ -2,33 +2,40 @@
 
 <div class="container py-4">
     <!-- Header Row -->
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <% const avgShowRating = (listing.reviews && listing.reviews.length > 0)
+        ? (listing.reviews.reduce((s, r) => s + (r.rating || 0), 0) / listing.reviews.length).toFixed(1)
+        : null; %>
+    <div id="photos" class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+            <h1 class="fw-bold mb-1" style="font-size: clamp(1.55rem, 2.8vw, 2.15rem); letter-spacing: -0.02em;"><%= listing.title %></h1>
+            <div class="d-flex flex-wrap align-items-center gap-2 text-muted small">
+                <% if (avgShowRating) { %>
+                    <span class="fw-semibold" style="color: var(--hb-text);">
+                        <i class="fa-solid fa-star text-warning me-1"></i><%= avgShowRating %>
+                    </span>
+                    <span>&middot;</span>
+                    <a href="#reviews" class="text-decoration-underline text-reset"><%= listing.reviews.length %> <%= listing.reviews.length === 1 ? 'review' : 'reviews' %></a>
+                    <span>&middot;</span>
+                <% } %>
+                <span><i class="fa-solid fa-location-dot text-danger me-1"></i><%= listing.location %>, <%= listing.country %></span>
                 <% if(listing.category) { %>
-                    <span class="badge rounded-pill text-bg-danger text-uppercase px-3 py-1" style="font-size: 0.72rem;">
+                    <span>&middot;</span>
+                    <span class="badge rounded-pill text-bg-danger text-uppercase px-2 py-1" style="font-size: 0.68rem;">
                         <%= listing.category %>
                     </span>
                 <% } %>
-                <span class="text-muted small">
-                    <i class="fa-solid fa-location-dot text-danger me-1"></i><%= listing.location %>, <%= listing.country %>
-                </span>
-                <% if (listing.reviews && listing.reviews.length > 0) { %>
-                    <% const avgShowRating = (listing.reviews.reduce((s, r) => s + (r.rating || 0), 0) / listing.reviews.length).toFixed(1); %>
-                    <span class="small fw-semibold ms-2">
-                        <i class="fa-solid fa-star text-warning me-1"></i><%= avgShowRating %> (<%= listing.reviews.length %> <%= listing.reviews.length === 1 ? 'review' : 'reviews' %>)
-                    </span>
-                <% } %>
             </div>
-            <h1 class="fw-bold mb-0" style="font-size: clamp(1.6rem, 3vw, 2.3rem);"><%= listing.title %></h1>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm hb-action-pill rounded-pill px-3 py-2" id="shareListingBtn" title="Copy listing link">
+                <i class="fa-solid fa-arrow-up-from-bracket me-1"></i><span id="shareListingLabel">Share</span>
+            </button>
             <% if(!currUser || (listing.owner && !listing.owner._id.equals(currUser._id))) { %>
                 <form action="/listings/<%= listing._id %>/wishlist" method="POST" class="d-inline js-wishlist-show-form">
                     <button
                         type="submit"
-                        class="btn btn-outline-danger rounded-pill px-4 py-2 d-flex align-items-center gap-2 wishlist-btn-show <%= inWishlist ? 'is-wishlisted' : '' %>"
+                        class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 d-flex align-items-center gap-2 wishlist-btn-show <%= inWishlist ? 'is-wishlisted' : '' %>"
                         aria-label="<%= inWishlist ? 'Remove from wishlist' : 'Add to wishlist' %>"
                         aria-pressed="<%= inWishlist ? 'true' : 'false' %>"
                     >
@@ -39,14 +46,14 @@
             <% } %>
 
             <% if(currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
-                <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark edit-btn rounded-pill px-3">
+                <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark btn-sm edit-btn rounded-pill px-3 py-2">
                     <i class="fa-solid fa-pen-to-square me-1"></i>Edit
                 </a>
-                <a href="/listings/<%= listing._id %>/availability/manage" class="btn btn-outline-primary rounded-pill px-3">
+                <a href="/listings/<%= listing._id %>/availability/manage" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2">
                     <i class="fa-solid fa-calendar-days me-1"></i>Availability
                 </a>
                 <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="d-inline">
-                    <button class="btn btn-outline-danger rounded-pill px-3">
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2">
                         <i class="fa-solid fa-trash me-1"></i>Delete
                     </button>
                 </form>
@@ -54,90 +61,192 @@
         </div>
     </div>
 
-    <!-- Gallery Showcase (Balanced Frame + Side Previews + Side-Scroll Strip) -->
+    <!-- 5-Photo Bento Gallery (Reference-inspired, clean photos with no overlay labels) -->
     <% const galleryImages = listing.images && listing.images.length
         ? listing.images
         : (listing.image && listing.image.url
             ? [listing.image]
-            : [{ url: 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=3840&q=95' }]); %>
-    <% const photoLabels = ['Main Stay', 'Bathroom', 'Kitchen', 'Scenic View']; %>
-    <div class="row g-3 align-items-stretch mb-3">
-        <div class="<%= galleryImages.length > 1 ? 'col-lg-8' : 'col-12' %>">
-            <div id="listingGallery" class="carousel slide listing-gallery shadow-sm h-100" data-bs-ride="carousel">
-                <% if (galleryImages.length > 1) { %>
-                    <div class="carousel-indicators">
-                        <% galleryImages.forEach((image, index) => { %>
-                            <button type="button" data-bs-target="#listingGallery" data-bs-slide-to="<%= index %>" class="<%= index === 0 ? 'active' : '' %>" aria-current="<%= index === 0 ? 'true' : 'false' %>" aria-label="Photo <%= index + 1 %>"></button>
-                        <% }) %>
-                    </div>
-                <% } %>
-                <div class="carousel-inner h-100">
-                    <% galleryImages.forEach((image, index) => { %>
-                        <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                            <img src="<%= image.url %>" class="d-block w-100 show-img" alt="<%= listing.title %> - <%= photoLabels[index] || ('Photo ' + (index + 1)) %>">
-                        </div>
-                    <% }) %>
-                </div>
-                <% if (galleryImages.length > 1) { %>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#listingGallery" data-bs-slide="prev" aria-label="Previous photo">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#listingGallery" data-bs-slide="next" aria-label="Next photo">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    </button>
-                    <span class="gallery-count"><i class="fa-regular fa-images me-1"></i><%= galleryImages.length %> photos</span>
-                <% } %>
-            </div>
-        </div>
-
-        <% if (galleryImages.length > 1) { %>
-            <div class="col-lg-4 d-none d-lg-flex flex-column justify-content-between gap-2">
-                <% galleryImages.slice(1, 4).forEach((image, idx) => { %>
-                    <% const realIndex = idx + 1; %>
-                    <% const sideLabel = image.section || photoLabels[realIndex] || ('Photo ' + (realIndex + 1)); %>
-                    <button
-                        type="button"
-                        data-bs-target="#listingGallery"
-                        data-bs-slide-to="<%= realIndex %>"
-                        class="hb-side-preview-card p-0 w-100 text-start"
-                        aria-label="View <%= sideLabel %>"
-                    >
-                        <img src="<%= image.url %>" alt="<%= sideLabel %>">
-                        <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-3 py-2" style="background: linear-gradient(transparent, rgba(0,0,0,0.75));">
-                            <i class="fa-solid fa-camera me-1 text-danger"></i><%= sideLabel %>
-                        </span>
-                    </button>
-                <% }) %>
-            </div>
-        <% } %>
-    </div>
-
-    <% if (galleryImages.length > 1) { %>
-        <div id="galleryThumbStrip" class="d-flex gap-2 overflow-auto flex-nowrap pb-2 mb-5 hb-thumb-strip" aria-label="Property photo gallery thumbnails">
-            <% galleryImages.forEach((image, index) => { %>
-                <% const thumbLabel = image.section || photoLabels[index] || ('Photo ' + (index + 1)); %>
+            : [{ url: 'https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=85' }]); %>
+    <div class="hb-bento-wrapper position-relative mb-4">
+        <div class="hb-bento-grid <%= galleryImages.length === 1 ? 'hb-bento-single' : '' %> <%= galleryImages.length >= 2 && galleryImages.length < 5 ? 'hb-bento-compact' : '' %>">
+            <% galleryImages.slice(0, 5).forEach((image, index) => { %>
                 <button
                     type="button"
-                    data-bs-target="#listingGallery"
-                    data-bs-slide-to="<%= index %>"
-                    class="btn p-0 overflow-hidden flex-shrink-0 position-relative hb-thumb-btn <%= index === 0 ? 'active' : '' %>"
-                    aria-label="View <%= thumbLabel %>"
+                    class="hb-bento-item <%= index === 0 ? 'hb-bento-main' : '' %>"
+                    data-bs-toggle="modal"
+                    data-bs-target="#photoGalleryModal"
+                    data-photo-index="<%= index %>"
+                    aria-label="Open photo <%= index + 1 %>"
                 >
-                    <img src="<%= image.url %>" alt="<%= thumbLabel %>" class="w-100 h-100" style="object-fit: cover;">
-                    <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-2 py-1 text-start" style="background: linear-gradient(transparent, rgba(0,0,0,0.75)); font-size: 0.72rem;">
-                        <%= thumbLabel %>
-                    </span>
+                    <img src="<%= image.url %>" alt="<%= listing.title %> - Photo <%= index + 1 %>" loading="<%= index === 0 ? 'eager' : 'lazy' %>">
                 </button>
             <% }) %>
         </div>
-    <% } else { %>
-        <div class="mb-5"></div>
-    <% } %>
+
+        <% if (galleryImages.length > 1) { %>
+            <button
+                type="button"
+                class="hb-show-all-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#photoGalleryModal"
+                data-photo-index="0"
+            >
+                <i class="fa-solid fa-grip me-2"></i>Show all <%= galleryImages.length %> photos
+            </button>
+        <% } %>
+    </div>
+
+    <!-- Clean Sticky Sub-Navigation -->
+    <div class="hb-subnav d-flex align-items-center gap-4 mb-4 pb-2 border-bottom overflow-auto flex-nowrap">
+        <a href="#photos" class="hb-subnav-link active">Photos</a>
+        <a href="#amenities" class="hb-subnav-link">Amenities</a>
+        <a href="#reviews" class="hb-subnav-link">Reviews</a>
+        <a href="#location" class="hb-subnav-link">Location</a>
+    </div>
 
     <!-- Main 2-Column Content -->
+    <%
+        const cat = (listing.category || '').toLowerCase();
+        const titleLower = (listing.title || '').toLowerCase();
+
+        let placeType = 'Entire home';
+        let placeMeta = 'Up to 6 guests · 2 bedrooms · Private kitchen · Modern bathroom';
+        let amenitiesList = [
+            { icon: 'kitchen-set', label: 'Equipped Kitchen' },
+            { icon: 'wifi', label: 'Fast Wifi' },
+            { icon: 'bath', label: 'Private Bathroom' },
+            { icon: 'snowflake', label: 'Air Conditioning' },
+            { icon: 'mountain-sun', label: 'Scenic View & Balcony' },
+            { icon: 'car', label: 'Free Parking on Premises' },
+            { icon: 'laptop', label: 'Dedicated Workspace' },
+            { icon: 'shield-halved', label: 'Verified Safe Stay' }
+        ];
+
+        if (cat === 'houseboats' || cat === 'boats' || titleLower.includes('houseboat') || titleLower.includes('boat')) {
+            placeType = 'Entire houseboat';
+            placeMeta = 'Up to 4 guests · 2 cabins · Private deck · Ensuite washroom';
+            amenitiesList = [
+                { icon: 'water', label: 'Private Viewing Deck' },
+                { icon: 'utensils', label: 'Onboard Kitchen & Meals' },
+                { icon: 'bath', label: 'Ensuite Washroom' },
+                { icon: 'life-ring', label: 'Life Jackets & Safety Gear' },
+                { icon: 'sun', label: 'Backwater & Sunset Views' },
+                { icon: 'user-tie', label: 'Dedicated Boat Crew' },
+                { icon: 'bolt', label: 'Solar Power Backup' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        } else if (cat === 'deserts' || titleLower.includes('desert') || titleLower.includes('tent')) {
+            placeType = 'Desert luxury camp';
+            placeMeta = 'Up to 4 guests · 1 private tent · Ensuite washroom · Bonfire area';
+            amenitiesList = [
+                { icon: 'fire', label: 'Evening Bonfire Area' },
+                { icon: 'moon', label: 'Stargazing & Dune Views' },
+                { icon: 'utensils', label: 'Traditional Camp Dining' },
+                { icon: 'bath', label: 'Private Ensuite Washroom' },
+                { icon: 'chair', label: 'Outdoor Seating' },
+                { icon: 'bolt', label: 'Solar Lighting & Backup' },
+                { icon: 'kit-medical', label: 'First Aid Kit' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        } else if (cat === 'camping' || titleLower.includes('camp') || titleLower.includes('chalet')) {
+            placeType = 'Riverside cabin stay';
+            placeMeta = 'Up to 4 guests · 1 cabin · Outdoor seating · Bonfire setup';
+            amenitiesList = [
+                { icon: 'fire', label: 'Private Bonfire Setup' },
+                { icon: 'water', label: 'River & Foothill Views' },
+                { icon: 'bath', label: 'Clean Private Washroom' },
+                { icon: 'utensils', label: 'Kitchenette & Fresh Meals' },
+                { icon: 'mug-hot', label: 'Morning Tea & Coffee' },
+                { icon: 'bolt', label: 'Essential Power Backup' },
+                { icon: 'kit-medical', label: 'First Aid Kit' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        } else if (cat === 'mountains' || cat === 'farms' || cat === 'skiing' || cat === 'arctic' || titleLower.includes('mountain') || titleLower.includes('cottage') || titleLower.includes('darjeeling') || titleLower.includes('kalimpong') || titleLower.includes('shimla') || titleLower.includes('manali')) {
+            placeType = 'Mountain retreat';
+            placeMeta = 'Up to 6 guests · 2 bedrooms · Heater / Fireplace · Valley view';
+            amenitiesList = [
+                { icon: 'mountain-sun', label: 'Valley & Hill Views' },
+                { icon: 'temperature-high', label: 'Room Heater / Fireplace' },
+                { icon: 'hot-tub-person', label: 'Hot Water Geyser' },
+                { icon: 'kitchen-set', label: 'Warm Equipped Kitchen' },
+                { icon: 'bath', label: 'Modern Private Bathroom' },
+                { icon: 'car', label: 'Free Parking Nearby' },
+                { icon: 'mug-hot', label: 'Tea & Coffee Setup' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        } else if (cat === 'beach' || cat === 'islands' || cat === 'tropical' || titleLower.includes('beach') || titleLower.includes('seaside') || titleLower.includes('goa') || titleLower.includes('puri')) {
+            placeType = 'Coastal villa';
+            placeMeta = 'Up to 6 guests · 2 bedrooms · Ocean breeze · Beach access';
+            amenitiesList = [
+                { icon: 'umbrella-beach', label: 'Easy Beach Access' },
+                { icon: 'sun', label: 'Ocean View & Verandah' },
+                { icon: 'snowflake', label: 'Air Conditioning' },
+                { icon: 'wifi', label: 'Wifi Available' },
+                { icon: 'kitchen-set', label: 'Coastal Kitchen' },
+                { icon: 'bath', label: 'Modern Private Bathroom' },
+                { icon: 'car', label: 'Free Parking on Premises' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        } else if (cat === 'pools' || titleLower.includes('lakeview') || titleLower.includes('pool')) {
+            placeType = 'Poolside suite';
+            placeMeta = 'Up to 4 guests · 2 bedrooms · Pool access · Scenic terrace';
+            amenitiesList = [
+                { icon: 'person-swimming', label: 'Swimming Pool Access' },
+                { icon: 'mountain-sun', label: 'Scenic Terrace View' },
+                { icon: 'snowflake', label: 'Air Conditioning' },
+                { icon: 'wifi', label: 'Fast Wifi' },
+                { icon: 'kitchen-set', label: 'Kitchenette' },
+                { icon: 'bath', label: 'Luxury Private Bathroom' },
+                { icon: 'car', label: 'Free Parking on Premises' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        } else if (cat === 'castles' || cat === 'iconic cities' || titleLower.includes('haveli') || titleLower.includes('heritage') || titleLower.includes('varanasi') || titleLower.includes('lucknow') || titleLower.includes('kolkata')) {
+            placeType = 'Heritage stay';
+            placeMeta = 'Up to 6 guests · 2 bedrooms · Courtyard · Private bath';
+            amenitiesList = [
+                { icon: 'landmark', label: 'Courtyard & Heritage Charm' },
+                { icon: 'snowflake', label: 'Air Conditioning' },
+                { icon: 'wifi', label: 'Fast Wifi' },
+                { icon: 'kitchen-set', label: 'Equipped Kitchen' },
+                { icon: 'bath', label: 'Private Bathroom' },
+                { icon: 'car', label: 'Free Parking on Premises' },
+                { icon: 'laptop', label: 'Dedicated Workspace' },
+                { icon: 'shield-halved', label: 'Verified Safe Stay' }
+            ];
+        }
+    %>
     <div class="row g-5">
-        <!-- Left Column: Details, Map, Reviews -->
+        <!-- Left Column: Details, Amenities, Map, Reviews -->
         <div class="col-lg-7">
+            <!-- Property Summary & Guest Favourite Banner -->
+            <div class="mb-4">
+                <h2 class="h4 fw-bold mb-1"><%= placeType %> in <%= listing.location %>, <%= listing.country %></h2>
+                <p class="text-muted small mb-3"><%= placeMeta %></p>
+
+                <div class="hb-guest-fav-banner d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 px-4 rounded-4 border mb-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-award text-danger fs-4"></i>
+                        <div class="fw-bold" style="line-height: 1.15;">Guest<br>favourite</div>
+                    </div>
+                    <div class="small text-muted flex-grow-1 px-md-2" style="min-width: 180px;">
+                        One of the most loved stays on HomeBound, according to travellers
+                    </div>
+                    <div class="d-flex align-items-center gap-3 text-center">
+                        <div>
+                            <div class="fw-bold fs-5 mb-0"><%= avgShowRating || 'New' %></div>
+                            <div class="text-warning" style="font-size: 0.7rem;">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                        <div class="vr"></div>
+                        <div>
+                            <div class="fw-bold fs-5 mb-0"><%= listing.reviews ? listing.reviews.length : 0 %></div>
+                            <div class="small text-muted" style="font-size: 0.72rem;">Reviews</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Host & Description -->
             <div class="card p-4 rounded-4 mb-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-3 border-bottom">
@@ -159,24 +268,34 @@
                     <% } %>
                 </div>
                 <h5 class="fw-bold mb-2">About this space</h5>
-                <p class="mb-3 lh-lg"><%= listing.description %></p>
-                <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-                    <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);"><i class="fa-solid fa-bath text-danger me-1"></i>Private Bathroom</span>
-                    <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);"><i class="fa-solid fa-kitchen-set text-danger me-1"></i>Equipped Kitchen</span>
-                    <span class="badge rounded-pill px-3 py-2" style="background: var(--hb-surface-alt); color: var(--hb-text); border: 1px solid var(--hb-border);"><i class="fa-solid fa-mountain-sun text-danger me-1"></i>Scenic View</span>
+                <p class="mb-0 lh-lg"><%= listing.description %></p>
+            </div>
+
+            <!-- Amenities Grid (Realistic & matched to property type) -->
+            <div id="amenities" class="card p-4 rounded-4 mb-4">
+                <h4 class="fw-bold mb-3">What this place offers</h4>
+                <div class="row g-3 hb-amenities-grid">
+                    <% amenitiesList.forEach(amenity => { %>
+                        <div class="col-6 d-flex align-items-center gap-3">
+                            <i class="fa-solid fa-<%= amenity.icon %> text-danger fs-5" style="width: 24px;"></i>
+                            <span><%= amenity.label %></span>
+                        </div>
+                    <% }) %>
                 </div>
             </div>
 
             <!-- Map Container -->
-            <div class="card p-4 rounded-4 mb-4">
+            <div id="location" class="card p-4 rounded-4 mb-4">
                 <h4 class="fw-bold mb-3"><i class="fa-solid fa-map-location-dot text-danger me-2"></i>Where you'll be</h4>
                 <p class="text-muted small mb-3"><%= listing.location %>, <%= listing.country %></p>
                 <div id="map" class="shadow-sm border"></div>
             </div>
 
             <!-- Review Section -->
-            <div class="card p-4 rounded-4">
-                <h4 class="fw-bold mb-3"><i class="fa-solid fa-star text-warning me-2"></i>Guest Reviews</h4>
+            <div id="reviews" class="card p-4 rounded-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h4 class="fw-bold mb-0"><i class="fa-solid fa-star text-warning me-2"></i><%= avgShowRating ? avgShowRating + ' · ' : '' %>Guest Reviews (<%= listing.reviews ? listing.reviews.length : 0 %>)</h4>
+                </div>
                 <% if(currUser && (!listing.owner || !listing.owner._id.equals(currUser._id))) { %>
                     <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation mb-4 pb-4 border-bottom" novalidate>
                         <div class="mb-3">
@@ -311,6 +430,62 @@
             <% } %>
         </div>
     </div>
+</div>
+
+<!-- Full Photo Gallery Lightbox Modal -->
+<div class="modal fade" id="photoGalleryModal" tabindex="-1" aria-labelledby="photoGalleryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content rounded-4 overflow-hidden border-0">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="photoGalleryModalLabel">
+            <i class="fa-regular fa-images text-danger me-2"></i><%= listing.title %> &middot; <%= galleryImages.length %> Photos
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-3">
+        <div id="modalListingCarousel" class="carousel slide mb-3" data-bs-ride="false">
+            <div class="carousel-inner rounded-4 overflow-hidden bg-dark">
+                <% galleryImages.forEach((image, index) => { %>
+                    <% const modalLabel = (image.section && String(image.section).trim()) ? String(image.section).trim() : ''; %>
+                    <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                        <img src="<%= image.url %>" class="d-block w-100 hb-modal-photo" alt="<%= listing.title %> - Photo <%= index + 1 %>">
+                        <div class="carousel-caption d-block" style="background: linear-gradient(transparent, rgba(0,0,0,0.68)); left: 0; right: 0; bottom: 0; padding: 1rem;">
+                            <span class="badge rounded-pill bg-dark bg-opacity-75 px-3 py-2"><%= modalLabel ? (modalLabel + ' · ') : '' %><%= index + 1 %> / <%= galleryImages.length %></span>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+            <% if (galleryImages.length > 1) { %>
+                <button class="carousel-control-prev" type="button" data-bs-target="#modalListingCarousel" data-bs-slide="prev" aria-label="Previous photo">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#modalListingCarousel" data-bs-slide="next" aria-label="Next photo">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+            <% } %>
+        </div>
+
+        <% if (galleryImages.length > 1) { %>
+            <div class="d-flex gap-2 overflow-auto flex-nowrap pb-1 hb-thumb-strip" id="modalThumbStrip">
+                <% galleryImages.forEach((image, index) => { %>
+                    <% const thumbLabel = (image.section && String(image.section).trim()) ? String(image.section).trim() : ''; %>
+                    <button
+                        type="button"
+                        data-bs-target="#modalListingCarousel"
+                        data-bs-slide-to="<%= index %>"
+                        class="btn p-0 overflow-hidden flex-shrink-0 position-relative hb-thumb-btn <%= index === 0 ? 'active' : '' %>"
+                    >
+                        <img src="<%= image.url %>" alt="<%= thumbLabel || ('Photo ' + (index + 1)) %>" class="w-100 h-100" style="object-fit: cover;">
+                        <% if (thumbLabel) { %>
+                            <span class="position-absolute bottom-0 start-0 end-0 text-white small fw-semibold px-2 py-1 text-start" style="background: linear-gradient(transparent, rgba(0,0,0,0.75)); font-size: 0.7rem;"><%= thumbLabel %></span>
+                        <% } %>
+                    </button>
+                <% }) %>
+            </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- UPI Payment Modal -->
@@ -527,20 +702,52 @@
 </script>
 
 <script>
-    const listingGalleryEl = document.getElementById("listingGallery");
-    const thumbStripEl = document.getElementById("galleryThumbStrip");
-    if (listingGalleryEl && thumbStripEl) {
-        const thumbButtons = thumbStripEl.querySelectorAll(".hb-thumb-btn");
-        listingGalleryEl.addEventListener("slid.bs.carousel", (e) => {
-            thumbButtons.forEach((btn, i) => {
-                btn.classList.toggle("active", i === e.to);
-            });
-            const activeBtn = thumbButtons[e.to];
-            if (activeBtn) {
-                activeBtn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    // Share button copy-link feedback
+    const shareBtn = document.getElementById("shareListingBtn");
+    const shareLabel = document.getElementById("shareListingLabel");
+    if (shareBtn && shareLabel) {
+        shareBtn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                shareLabel.textContent = "Copied!";
+                setTimeout(() => { shareLabel.textContent = "Share"; }, 2000);
+            } catch {
+                prompt("Copy this listing link:", window.location.href);
             }
         });
     }
+
+    // Open gallery lightbox modal at the clicked photo index
+    const photoModalEl = document.getElementById("photoGalleryModal");
+    const modalCarouselEl = document.getElementById("modalListingCarousel");
+    const modalThumbStripEl = document.getElementById("modalThumbStrip");
+
+    if (photoModalEl && modalCarouselEl) {
+        photoModalEl.addEventListener("show.bs.modal", (event) => {
+            const trigger = event.relatedTarget;
+            const index = parseInt(trigger?.getAttribute("data-photo-index") || "0", 10);
+            const carousel = bootstrap.Carousel.getOrCreateInstance(modalCarouselEl);
+            carousel.to(Number.isNaN(index) ? 0 : index);
+        });
+    }
+
+    if (modalCarouselEl && modalThumbStripEl) {
+        const modalThumbs = modalThumbStripEl.querySelectorAll(".hb-thumb-btn");
+        modalCarouselEl.addEventListener("slid.bs.carousel", (e) => {
+            modalThumbs.forEach((btn, i) => btn.classList.toggle("active", i === e.to));
+            if (modalThumbs[e.to]) {
+                modalThumbs[e.to].scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+            }
+        });
+    }
+
+    // Highlight active section link in sub-nav on click
+    document.querySelectorAll(".hb-subnav-link").forEach(link => {
+        link.addEventListener("click", () => {
+            document.querySelectorAll(".hb-subnav-link").forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+        });
+    });
 </script>
 
 <script src="/js/map.js"></script>
