@@ -15,15 +15,16 @@
     </button>
 
     <div class="collapse navbar-collapse mt-3 mt-lg-0" id="navbarNavAltMarkup">
-      <!-- Search Bar -->
-      <div class="navbar-nav mx-auto my-2 my-lg-0 w-100 justify-content-center">
-        <form class="d-flex align-items-center hb-search-form" action="/explore" method="GET">
+      <!-- Search Bar with Suggested Destinations -->
+      <div class="navbar-nav mx-auto my-2 my-lg-0 w-100 justify-content-center position-relative hb-search-wrap">
+        <form class="d-flex align-items-center hb-search-form" action="/explore" method="GET" id="hbNavSearchForm" autocomplete="off">
           <i class="fa-solid fa-magnifying-glass text-muted me-2 d-none d-sm-inline"></i>
           <input
             class="form-control hb-search-input flex-grow-1"
             type="search"
             name="q"
-            placeholder="Search destinations, villas, beaches..."
+            id="hbNavSearchInput"
+            placeholder="Search Santiniketan, Kolkata, Darjeeling, Goa..."
             aria-label="Search destinations"
             value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
           >
@@ -32,7 +33,70 @@
             <span class="d-none d-sm-inline">Search</span>
           </button>
         </form>
+
+        <div class="hb-suggest-dropdown d-none" id="hbSuggestDropdown" role="listbox" aria-label="Suggested destinations">
+          <div class="small fw-semibold text-muted px-3 pt-2 pb-1">Suggested destinations</div>
+          <button type="button" class="hb-suggest-item" data-query="">
+            <span class="hb-suggest-icon text-primary"><i class="fa-solid fa-location-arrow"></i></span>
+            <span><strong>Nearby</strong><small>Find stays across India</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Santiniketan">
+            <span class="hb-suggest-icon text-danger"><i class="fa-solid fa-tree"></i></span>
+            <span><strong>Santiniketan, West Bengal</strong><small>Sonajhuri forest &amp; heritage homes</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Kolkata">
+            <span class="hb-suggest-icon text-warning"><i class="fa-solid fa-landmark"></i></span>
+            <span><strong>Kolkata, West Bengal</strong><small>For sights like Victoria Memorial</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Darjeeling">
+            <span class="hb-suggest-icon text-success"><i class="fa-solid fa-mountain"></i></span>
+            <span><strong>Darjeeling, West Bengal</strong><small>Tea gardens &amp; Himalayan views</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Kalimpong">
+            <span class="hb-suggest-icon text-success"><i class="fa-solid fa-leaf"></i></span>
+            <span><strong>Kalimpong, West Bengal</strong><small>Quiet hillside retreats</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Goa">
+            <span class="hb-suggest-icon text-info"><i class="fa-solid fa-umbrella-beach"></i></span>
+            <span><strong>Goa</strong><small>Sunlit beaches &amp; coastal villas</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Puri">
+            <span class="hb-suggest-icon text-primary"><i class="fa-solid fa-water"></i></span>
+            <span><strong>Puri, Odisha</strong><small>For its seaside allure</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Varanasi">
+            <span class="hb-suggest-icon text-danger"><i class="fa-solid fa-gopuram"></i></span>
+            <span><strong>Varanasi, Uttar Pradesh</strong><small>Popular heritage stays near the ghats</small></span>
+          </button>
+          <button type="button" class="hb-suggest-item" data-query="Lucknow">
+            <span class="hb-suggest-icon text-warning"><i class="fa-solid fa-archway"></i></span>
+            <span><strong>Lucknow, Uttar Pradesh</strong><small>Royal havelis &amp; classic cuisine</small></span>
+          </button>
+        </div>
       </div>
+
+      <script>
+        (function() {
+          const input = document.getElementById('hbNavSearchInput');
+          const dropdown = document.getElementById('hbSuggestDropdown');
+          const form = document.getElementById('hbNavSearchForm');
+          if (!input || !dropdown || !form) return;
+
+          input.addEventListener('focus', () => dropdown.classList.remove('d-none'));
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('.hb-search-wrap')) {
+              dropdown.classList.add('d-none');
+            }
+          });
+          dropdown.querySelectorAll('.hb-suggest-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              input.value = btn.getAttribute('data-query') || '';
+              dropdown.classList.add('d-none');
+              form.submit();
+            });
+          });
+        })();
+      </script>
 
       <!-- Right Nav Options -->
       <div class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-2 mt-2 mt-lg-0 flex-shrink-0">

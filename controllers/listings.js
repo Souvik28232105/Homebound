@@ -61,19 +61,15 @@ module.exports.index = async (req, res) => {
     if (sort === "price_asc") sortOption = { price: 1 };
     else if (sort === "price_desc") sortOption = { price: -1 };
 
-    const perPage = 12;
-    const currentPage = Math.max(1, parseInt(page, 10) || 1);
-
     const totalCount = await Listing.countDocuments(filter);
-    const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
-    const safePage = Math.min(currentPage, totalPages);
 
     const allListings = await Listing.find(filter)
         .populate({ path: "reviews", select: "rating" })
         .sort(sortOption)
-        .skip((safePage - 1) * perPage)
-        .limit(perPage)
         .lean();
+
+    const totalPages = 1;
+    const safePage = 1;
 
     // Compute rating summary & wishlist status
     let wishlistIds = new Set();

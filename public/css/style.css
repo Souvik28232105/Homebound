@@ -411,6 +411,8 @@ html[data-theme="dark"] .table {
 .category-scroll {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    scroll-behavior: smooth;
+    padding: 0.25rem 0.15rem;
 }
 
 .category-scroll::-webkit-scrollbar {
@@ -418,10 +420,11 @@ html[data-theme="dark"] .table {
 }
 
 .category-item {
-    min-width: 88px;
+    flex: 0 0 auto;
+    min-width: auto;
     color: var(--hb-muted);
-    border-radius: 0.85rem;
-    padding: 0.6rem 0.75rem;
+    border-radius: 0.9rem;
+    padding: 0.65rem 1rem;
     transition: all 0.2s ease;
     white-space: nowrap;
 }
@@ -436,6 +439,33 @@ html[data-theme="dark"] .table {
     background-color: var(--hb-accent) !important;
     color: #fff !important;
     box-shadow: 0 6px 14px rgba(254, 66, 77, 0.28);
+}
+
+.hb-cat-arrow {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--hb-border);
+    background: var(--hb-surface);
+    color: var(--hb-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--hb-shadow-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hb-cat-arrow:hover:not(:disabled) {
+    border-color: var(--hb-accent);
+    color: var(--hb-accent);
+    transform: scale(1.06);
+}
+
+.hb-cat-arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
 }
 
 /* ==========================================
@@ -459,13 +489,17 @@ html[data-theme="dark"] .table {
     position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 3;
+    width: 100%;
+    height: 240px;
     background: var(--hb-surface-alt);
 }
 
 .listing-img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.45s ease;
 }
 
@@ -826,5 +860,259 @@ html[data-theme="dark"] .table {
 
     #map {
         height: 280px;
+    }
+}
+
+/* ==========================================
+   Suggested Destinations Search Dropdown
+   ========================================== */
+.hb-search-wrap {
+    max-width: 460px;
+}
+
+.hb-suggest-dropdown {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    right: 0;
+    background: var(--hb-surface);
+    border: 1px solid var(--hb-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--hb-shadow-lg);
+    padding: 0.5rem;
+    z-index: 1050;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.hb-suggest-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--hb-text);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.85rem;
+    text-align: left;
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.hb-suggest-item:hover {
+    background: var(--hb-surface-alt);
+}
+
+.hb-suggest-item strong {
+    display: block;
+    font-size: 0.88rem;
+    line-height: 1.2;
+}
+
+.hb-suggest-item small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--hb-muted);
+}
+
+.hb-suggest-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 0.75rem;
+    background: var(--hb-surface-alt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+/* ==========================================
+   Guest Favourite Pill & Action Pills
+   ========================================== */
+.hb-guest-fav-pill {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    backdrop-filter: blur(6px);
+}
+
+.hb-action-pill {
+    background: var(--hb-surface);
+    border: 1px solid var(--hb-border);
+    color: var(--hb-text);
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hb-action-pill:hover {
+    background: var(--hb-surface-alt);
+    border-color: var(--hb-accent);
+    color: var(--hb-accent);
+}
+
+/* ==========================================
+   5-Photo Bento Gallery (Show Page)
+   ========================================== */
+.hb-bento-wrapper {
+    border-radius: 1.25rem;
+    overflow: hidden;
+}
+
+.hb-bento-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 215px 215px;
+    gap: 8px;
+}
+
+.hb-bento-grid.hb-bento-single {
+    grid-template-columns: 1fr;
+    grid-template-rows: 438px;
+}
+
+.hb-bento-grid.hb-bento-compact {
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 215px 215px;
+}
+
+.hb-bento-item {
+    position: relative;
+    border: none;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    background: var(--hb-surface-alt);
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hb-bento-item.hb-bento-main {
+    grid-row: 1 / 3;
+}
+
+.hb-bento-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease, filter 0.25s ease;
+}
+
+.hb-bento-item:hover img {
+    transform: scale(1.03);
+    filter: brightness(0.92);
+}
+
+.hb-bento-label {
+    position: absolute;
+    bottom: 0.65rem;
+    left: 0.65rem;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    pointer-events: none;
+}
+
+.hb-show-all-btn {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    border-radius: 0.65rem;
+    padding: 0.48rem 0.95rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.hb-show-all-btn:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+.hb-modal-photo {
+    height: 62vh;
+    max-height: 560px;
+    object-fit: contain;
+    background: #0b0d12;
+}
+
+/* ==========================================
+   Show Page Sub-Nav & Guest Favourite Banner
+   ========================================== */
+.hb-subnav {
+    scrollbar-width: none;
+}
+
+.hb-subnav::-webkit-scrollbar {
+    display: none;
+}
+
+.hb-subnav-link {
+    text-decoration: none;
+    color: var(--hb-muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.hb-subnav-link:hover,
+.hb-subnav-link.active {
+    color: var(--hb-text);
+    border-bottom-color: var(--hb-accent);
+}
+
+.hb-guest-fav-banner {
+    background: var(--hb-surface);
+    border-color: var(--hb-border) !important;
+    box-shadow: var(--hb-shadow-sm);
+}
+
+@media (max-width: 991.98px) {
+    .hb-bento-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 260px 140px 140px;
+    }
+
+    .hb-bento-item.hb-bento-main {
+        grid-column: 1 / 3;
+        grid-row: 1 / 2;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hb-bento-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 220px 115px;
+    }
+
+    .hb-bento-grid .hb-bento-item:nth-child(n+4) {
+        display: none;
+    }
+
+    .hb-modal-photo {
+        height: 46vh;
     }
 }

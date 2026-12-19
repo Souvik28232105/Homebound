@@ -51,6 +51,13 @@ if (isProduction && !process.env.SECRET) {
 main()
     .then(async () => {
         console.log("Connected to DB successfully!");
+        // Allow duplicate display names by dropping any legacy unique index on username
+        try {
+            await User.collection.dropIndex("username_1");
+            console.log("Dropped legacy unique username index so email is the sole unique identifier.");
+        } catch (err) {
+            // Index already removed or doesn't exist - safe to ignore
+        }
         await syncSeedGalleries();
     })
     .catch((err) => {
@@ -61,24 +68,34 @@ async function main() {
     await mongoose.connect(dbUrl);
 }
 
-// Upgrade existing single-photo seed listings with full subject-matched galleries
+// Upgrade existing seed listings with destination-focused names and 5-photo galleries
 async function syncSeedGalleries() {
     try {
         const ListingModel = require("./models/listing.js");
         const { data: seedData } = require("./init/data.js");
         let updated = 0;
         for (const item of seedData) {
+            const matchTitles = Array.isArray(item.legacyTitles)
+                ? [...new Set([item.title, ...item.legacyTitles])]
+                : [item.title];
             const res = await ListingModel.updateMany(
                 {
-                    title: item.title,
+                    title: { $in: matchTitles },
                     $or: [
+                        { title: { $ne: item.title } },
                         { images: { $exists: false } },
-                        { "images.1": { $exists: false } },
+                        { "images.4": { $exists: false } },
                         { "image.url": { $regex: "w=900" } }
                     ]
                 },
                 {
                     $set: {
+                        title: item.title,
+                        location: item.location,
+                        country: item.country,
+                        category: item.category,
+                        price: item.price,
+                        geometry: item.geometry,
                         image: item.image,
                         images: item.images,
                         description: item.description
@@ -88,7 +105,45 @@ async function syncSeedGalleries() {
             updated += res.modifiedCount || 0;
         }
         if (updated > 0) {
-            console.log(`Synced multi-photo galleries for ${updated} seed listing(s).`);
+            console.log(`Synced destination names & 5-photo galleries for ${updated} seed listing(s).`);
+        }
+
+        // Ensure every listing in the database has 5 default photos so bento grids are always full
+        const defaultGalleryPool = [
+            { url: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1600&q=85", filename: "default-bedroom", section: "Bedroom" },
+            { url: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=85", filename: "default-kitchen", section: "Kitchen" },
+            { url: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1600&q=85", filename: "default-bathroom", section: "Bathroom" },
+            { url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=85", filename: "default-view", section: "Scenic View" },
+            { url: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1600&q=85", filename: "default-living", section: "" }
+        ];
+        const shortListings = await ListingModel.find({
+            $or: [
+                { images: { $exists: false } },
+                { "images.4": { $exists: false } }
+            ]
+        });
+        let padded = 0;
+        for (const doc of shortListings) {
+            const existing = Array.isArray(doc.images) && doc.images.length
+                ? [...doc.images]
+                : (doc.image && doc.image.url ? [{ url: doc.image.url, filename: doc.image.filename || "cover", section: "Cover" }] : []);
+            const seenUrls = new Set(existing.map(i => i.url));
+            for (const fallback of defaultGalleryPool) {
+                if (existing.length >= 5) break;
+                if (!seenUrls.has(fallback.url)) {
+                    existing.push(fallback);
+                    seenUrls.add(fallback.url);
+                }
+            }
+            doc.images = existing;
+            if (!doc.image || !doc.image.url) {
+                doc.image = { url: existing[0].url, filename: existing[0].filename };
+            }
+            await doc.save();
+            padded++;
+        }
+        if (padded > 0) {
+            console.log(`Filled 5 default photos for ${padded} listing(s).`);
         }
     } catch (err) {
         console.warn("Seed gallery sync skipped:", err.message);
@@ -152,7 +207,7 @@ app.use(flash());
 // Passport Middleware
 app.use(passport.initialize());
 app.use(passport.session());
-passport.use(new LocalStrategy(User.authenticate()));
+passport.use(User.createStrategy());
 
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
