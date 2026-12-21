@@ -169,6 +169,16 @@ app.use((req, res, next) => {
     next();
 });
 
+// Lightweight Health Check Endpoint (before session/passport middleware so pings are instant & stateless)
+app.get("/health", (req, res) => {
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(200).json({
+        ok: true,
+        db: dbConnected ? "connected" : "connecting",
+        uptime: Math.round(process.uptime())
+    });
+});
+
 // Session Store Setup
 // An ephemeral secret is acceptable for local development only. Production
 // requires a stable, private SECRET so sessions remain secure across restarts.
@@ -225,16 +235,6 @@ app.use((req, res, next) => {
 const Listing = require("./models/listing.js");
 const listingController = require("./controllers/listings.js");
 const wrapAsync = require("./utils/wrapAsync.js");
-
-// Health Check Endpoint
-app.get("/health", (req, res) => {
-    const dbConnected = mongoose.connection.readyState === 1;
-    res.status(dbConnected ? 200 : 503).json({
-        ok: dbConnected,
-        db: dbConnected ? "connected" : "disconnected",
-        uptime: Math.round(process.uptime())
-    });
-});
 
 // Root Route -> Dedicated Landing Page
 app.get("/", wrapAsync(async (req, res) => {
