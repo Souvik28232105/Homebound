@@ -78,7 +78,12 @@
                     data-photo-index="<%= index %>"
                     aria-label="Open photo <%= index + 1 %>"
                 >
-                    <img src="<%= image.url %>" alt="<%= listing.title %> - Photo <%= index + 1 %>" loading="<%= index === 0 ? 'eager' : 'lazy' %>">
+                    <img
+                        src="<%= image.url %>"
+                        alt="<%= listing.title %> - Photo <%= index + 1 %>"
+                        loading="<%= index === 0 ? 'eager' : 'lazy' %>"
+                        onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?auto=format&fit=crop&w=1600&q=85';"
+                    >
                 </button>
             <% }) %>
         </div>
@@ -482,7 +487,12 @@
                 <% galleryImages.forEach((image, index) => { %>
                     <% const modalLabel = (image.section && String(image.section).trim()) ? String(image.section).trim() : ''; %>
                     <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                        <img src="<%= image.url %>" class="d-block w-100 hb-modal-photo" alt="<%= listing.title %> - Photo <%= index + 1 %>">
+                        <img
+                            src="<%= image.url %>"
+                            class="d-block w-100 hb-modal-photo"
+                            alt="<%= listing.title %> - Photo <%= index + 1 %>"
+                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?auto=format&fit=crop&w=1600&q=85';"
+                        >
                         <div class="carousel-caption d-block" style="background: linear-gradient(transparent, rgba(0,0,0,0.68)); left: 0; right: 0; bottom: 0; padding: 1rem;">
                             <span class="badge rounded-pill bg-dark bg-opacity-75 px-3 py-2"><%= modalLabel ? (modalLabel + ' · ') : '' %><%= index + 1 %> / <%= galleryImages.length %></span>
                         </div>
