@@ -10,24 +10,17 @@
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. Navbar scroll glass transition + Hero subtle parallax
+    // 1. Navbar scroll glass transition (no layout/parallax jitter)
     const navbar = document.querySelector('.hb-navbar');
-    const heroBg = document.querySelector('.hbl-hero-bg');
+    let lastScrolled = false;
 
-    let ticking = false;
     function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-            const y = window.scrollY || window.pageYOffset;
-            if (navbar) {
-                navbar.classList.toggle('is-scrolled', y > 32);
-            }
-            if (heroBg && !prefersReduced && y < window.innerHeight * 1.4) {
-                heroBg.style.transform = `translate3d(0, ${y * 0.16}px, 0) scale(1.06)`;
-            }
-            ticking = false;
-        });
+        const y = window.scrollY || window.pageYOffset;
+        const scrolled = y > 32;
+        if (navbar && scrolled !== lastScrolled) {
+            lastScrolled = scrolled;
+            navbar.classList.toggle('is-scrolled', scrolled);
+        }
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();

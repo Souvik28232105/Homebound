@@ -42,27 +42,26 @@ body:has(.hb-spatial-landing) .main-content {
 body.hb-is-landing .hb-navbar,
 body:has(.hb-spatial-landing) .hb-navbar {
     position: fixed;
-    top: 14px;
+    top: 12px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateZ(0);
     width: min(1240px, calc(100% - 28px));
     z-index: 1030;
     border-radius: 999px;
     padding: 0.52rem 0.9rem 0.52rem 1rem;
-    background: rgba(16, 13, 11, 0.42);
-    backdrop-filter: blur(22px) saturate(140%);
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    background: rgba(16, 13, 11, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    transition: background-color 0.35s var(--hbl-ease), border-color 0.35s var(--hbl-ease), box-shadow 0.35s var(--hbl-ease), top 0.35s var(--hbl-ease);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 body.hb-is-landing .hb-navbar.is-scrolled,
 body:has(.hb-spatial-landing) .hb-navbar.is-scrolled {
-    top: 10px;
-    background: rgba(14, 12, 10, 0.82);
-    border-color: rgba(255, 255, 255, 0.28);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: rgba(14, 12, 10, 0.92);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 body.hb-is-landing .hb-navbar .homebound-name,
@@ -218,18 +217,18 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     position: fixed;
     left: 20px;
     top: 50%;
-    transform: translateY(-50%);
+    transform: translateY(-50%) translateZ(0);
     z-index: 950;
     display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 8px;
     border-radius: 999px;
-    background: rgba(22, 18, 15, 0.5);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    background: rgba(20, 17, 14, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .hbl-dock-btn {
@@ -302,13 +301,11 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
 
 .hbl-hero-bg {
     position: absolute;
-    inset: -6%;
+    inset: 0;
     background-image: url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85');
     background-size: cover;
     background-position: center 45%;
-    filter: brightness(0.46) saturate(1.06) blur(1.5px);
-    transform: scale(1.05);
-    will-change: transform;
+    filter: brightness(0.46) saturate(1.06);
     z-index: -3;
 }
 
@@ -466,13 +463,14 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.3);
     background: #171412;
-    box-shadow: var(--hbl-shadow-deep), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
     transform-origin: center center;
     transform: translate(-50%, -50%) scale(0.75);
     opacity: 0;
     pointer-events: none;
     cursor: pointer;
-    transition: transform 0.72s var(--hbl-ease), opacity 0.62s var(--hbl-ease), filter 0.62s var(--hbl-ease), border-color 0.4s ease, box-shadow 0.45s ease;
+    backface-visibility: hidden;
+    transition: transform 0.6s var(--hbl-ease), opacity 0.45s var(--hbl-ease);
     will-change: transform, opacity;
 }
 
@@ -481,41 +479,36 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     opacity: 1;
     z-index: 5;
     pointer-events: auto;
-    filter: brightness(1) saturate(1.06);
     border-color: rgba(255, 255, 255, 0.44);
-    box-shadow: 0 38px 90px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.64);
 }
 
 .hbl-spatial-card[data-offset="-1"] {
     transform: translate(-50%, -50%) translate3d(-242px, 8px, -70px) rotateY(20deg) scale(0.86);
-    opacity: 0.9;
+    opacity: 0.88;
     z-index: 4;
     pointer-events: auto;
-    filter: brightness(0.76) saturate(0.92);
 }
 
 .hbl-spatial-card[data-offset="1"] {
     transform: translate(-50%, -50%) translate3d(242px, 8px, -70px) rotateY(-20deg) scale(0.86);
-    opacity: 0.9;
+    opacity: 0.88;
     z-index: 4;
     pointer-events: auto;
-    filter: brightness(0.76) saturate(0.92);
 }
 
 .hbl-spatial-card[data-offset="-2"] {
     transform: translate(-50%, -50%) translate3d(-410px, 18px, -180px) rotateY(30deg) scale(0.72);
-    opacity: 0.66;
+    opacity: 0.6;
     z-index: 3;
     pointer-events: auto;
-    filter: brightness(0.58) blur(0.6px);
 }
 
 .hbl-spatial-card[data-offset="2"] {
     transform: translate(-50%, -50%) translate3d(410px, 18px, -180px) rotateY(-30deg) scale(0.72);
-    opacity: 0.66;
+    opacity: 0.6;
     z-index: 3;
     pointer-events: auto;
-    filter: brightness(0.58) blur(0.6px);
 }
 
 .hbl-spatial-card[data-offset="0"]:hover {
@@ -568,9 +561,7 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     padding: 0.36rem 0.82rem;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.34);
-    background: rgba(18, 15, 13, 0.46);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 15, 13, 0.72);
     color: #fff;
     font-size: 0.76rem;
     font-weight: 600;
@@ -588,9 +579,7 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     height: 30px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.32);
-    background: rgba(18, 15, 13, 0.46);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 15, 13, 0.72);
     color: #fff;
     display: inline-flex;
     align-items: center;
@@ -613,9 +602,7 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     bottom: 0;
     padding: 1.05rem 1.2rem 1.15rem;
     text-align: left;
-    background: rgba(16, 13, 11, 0.48);
-    backdrop-filter: blur(18px) saturate(135%);
-    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    background: linear-gradient(180deg, rgba(14, 11, 9, 0.55) 0%, rgba(14, 11, 9, 0.88) 100%);
     border-top: 1px solid rgba(255, 255, 255, 0.16);
     z-index: 2;
 }
@@ -921,14 +908,12 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     height: 100%;
     border-radius: 24px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.045);
+    background: #161311;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     text-decoration: none;
     color: inherit;
-    box-shadow: var(--hbl-shadow-card);
-    transition: transform 0.35s var(--hbl-ease), border-color 0.35s ease, box-shadow 0.35s ease;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+    transition: transform 0.28s var(--hbl-ease), border-color 0.28s ease;
 }
 
 .hbl-stay-card:hover {
@@ -1125,11 +1110,9 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
     height: 100%;
     padding: 2rem 1.75rem;
     border-radius: 24px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: transform 0.3s var(--hbl-ease), border-color 0.3s ease, background-color 0.3s ease;
+    transition: transform 0.25s var(--hbl-ease), border-color 0.25s ease;
 }
 
 .hbl-pillar-card:hover {
