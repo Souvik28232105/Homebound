@@ -814,6 +814,24 @@ html[data-theme="dark"] .table {
     height: 380px;
     width: 100%;
     border-radius: 1.25rem;
+    z-index: 1;
+}
+
+.hb-map-popup {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    word-break: break-word;
+    color: #0f172a;
+}
+
+.hb-map-popup-sub {
+    color: #475569;
+    margin-top: 2px;
+}
+
+.leaflet-popup-content {
+    margin: 10px 14px !important;
+    max-width: 100%;
 }
 
 /* ==========================================

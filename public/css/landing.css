@@ -67,11 +67,69 @@ body:has(.hb-spatial-landing) .hb-navbar.is-scrolled {
 body.hb-is-landing .hb-navbar .homebound-name,
 body:has(.hb-spatial-landing) .hb-navbar .homebound-name {
     color: #f8f5f0 !important;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+body.hb-is-landing .hb-navbar .navbar-brand,
+body:has(.hb-spatial-landing) .hb-navbar .navbar-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    flex-shrink: 0 !important;
+    text-decoration: none !important;
+    margin-right: 0.5rem;
+}
+
+body.hb-is-landing .hb-navbar .homebound-mark,
+body:has(.hb-spatial-landing) .hb-navbar .homebound-mark {
+    width: 2.35rem !important;
+    height: 2.35rem !important;
+    min-width: 2.35rem !important;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #fe424d 0%, #e11d48 100%) !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 6px 16px rgba(254, 66, 77, 0.28);
+}
+
+body.hb-is-landing .hb-navbar .homebound-mark svg,
+body:has(.hb-spatial-landing) .hb-navbar .homebound-mark svg {
+    width: 1.3rem !important;
+    height: 1.3rem !important;
+    display: block !important;
 }
 
 body.hb-is-landing .hb-navbar .homebound-tagline,
 body:has(.hb-spatial-landing) .hb-navbar .homebound-tagline {
     color: rgba(248, 245, 240, 0.65) !important;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 767.98px) {
+    body.hb-is-landing .hb-navbar,
+    body:has(.hb-spatial-landing) .hb-navbar {
+        padding: 0.45rem 0.75rem !important;
+        border-radius: 18px !important;
+    }
+
+    body.hb-is-landing .hb-navbar .homebound-tagline,
+    body:has(.hb-spatial-landing) .hb-navbar .homebound-tagline {
+        display: none !important;
+    }
+
+    body.hb-is-landing .hb-navbar .homebound-name,
+    body:has(.hb-spatial-landing) .hb-navbar .homebound-name {
+        font-size: 1.15rem !important;
+    }
 }
 
 body.hb-is-landing .hb-navbar .hb-nav-pill,

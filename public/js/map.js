@@ -60,10 +60,22 @@
         });
 
         function plotMarker(lat, lng) {
-            map.setView([lat, lng], 13);
+            const isMobile = window.innerWidth < 576;
+            map.setView([lat, lng], isMobile ? 12 : 13);
             const exactPlace = [listing.location, listing.country].filter(Boolean).join(", ");
+            const popupMaxWidth = isMobile ? Math.min(200, Math.max(150, mapContainer.clientWidth - 96)) : 260;
+
             L.marker([lat, lng], { icon: redIcon }).addTo(map)
-                .bindPopup(`<b>${listing.title || 'HomeBound Stay'}</b>${exactPlace ? `<br>${exactPlace}` : ''}<br><small class="text-muted">Exact location</small>`)
+                .bindPopup(
+                    `<div class="hb-map-popup"><b>${listing.title || 'HomeBound Stay'}</b>${exactPlace ? `<div class="hb-map-popup-sub">${exactPlace}</div>` : ''}<small class="text-muted">Exact location</small></div>`,
+                    {
+                        maxWidth: popupMaxWidth,
+                        minWidth: 120,
+                        autoPan: true,
+                        autoPanPaddingTopLeft: [46, 16],
+                        autoPanPaddingBottomRight: [16, 16]
+                    }
+                )
                 .openPopup();
             
             // Force Leaflet to recalculate container size & render tiles instantly
