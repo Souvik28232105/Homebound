@@ -214,6 +214,40 @@
                 { icon: 'shield-halved', label: 'Verified Safe Stay' }
             ];
         }
+
+        // Prefer host-selected placeType & amenities when saved on newer listings
+        const placeTypeLabelMap = {
+            entire_place: 'Entire place',
+            private_room: 'Private room',
+            shared_room: 'Shared room'
+        };
+        if (listing.placeType && placeTypeLabelMap[listing.placeType]) {
+            placeType = placeTypeLabelMap[listing.placeType];
+        }
+
+        const amenityIconMap = {
+            'Wi-Fi': 'wifi',
+            'Air conditioning': 'snowflake',
+            'Television': 'tv',
+            'Kitchen': 'kitchen-set',
+            'Washing machine': 'shirt',
+            'Free parking': 'car',
+            'Swimming pool': 'person-swimming',
+            'Balcony': 'mountain-sun',
+            'Garden': 'seedling',
+            'Dedicated workspace': 'laptop',
+            'Heating': 'temperature-high',
+            'Hot water': 'hot-tub-person',
+            'Fridge': 'temperature-arrow-down',
+            'Essentials': 'pump-soap',
+            'Pet-friendly': 'paw'
+        };
+        if (Array.isArray(listing.amenities) && listing.amenities.length > 0) {
+            amenitiesList = listing.amenities.map((label) => ({
+                icon: amenityIconMap[label] || 'circle-check',
+                label
+            }));
+        }
     %>
     <div class="row g-5">
         <!-- Left Column: Details, Amenities, Map, Reviews -->

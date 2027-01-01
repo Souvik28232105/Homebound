@@ -1,104 +1,1144 @@
 <% layout("/layouts/boilerplate") %>
-<div class="container py-4">
-  <div class="row">
-    <div class="col-lg-8 offset-lg-2 col-md-10 offset-md-1">
-      <h3 class="fw-bold mb-4">Create a New Listing</h3>
-      <form method="POST" action="/listings" enctype="multipart/form-data" class="needs-validation" novalidate>
-        
-        <div class="mb-3">
-          <label for="title" class="form-label fw-semibold">Title</label>
-          <input id="title" name="listing[title]" placeholder="Add a catchy title" type="text" class="form-control" required />
-          <div class="invalid-feedback">Please enter a title for your listing.</div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<%
+  const categoryOptions = [
+    { value: 'trending', label: 'Trending', icon: 'fire' },
+    { value: 'rooms', label: 'Rooms', icon: 'bed' },
+    { value: 'iconic cities', label: 'Iconic Cities', icon: 'landmark' },
+    { value: 'mountains', label: 'Mountains', icon: 'mountain' },
+    { value: 'castles', label: 'Castles / Havelis', icon: 'chess-rook' },
+    { value: 'pools', label: 'Amazing Pools', icon: 'person-swimming' },
+    { value: 'camping', label: 'Camping', icon: 'campground' },
+    { value: 'farms', label: 'Farms', icon: 'leaf' },
+    { value: 'domes', label: 'Domes', icon: 'igloo' },
+    { value: 'arctic', label: 'Arctic / Snow', icon: 'snowflake' },
+    { value: 'boats', label: 'Boats', icon: 'sailboat' },
+    { value: 'beach', label: 'Beachfront', icon: 'umbrella-beach' },
+    { value: 'islands', label: 'Islands', icon: 'water' },
+    { value: 'tropical', label: 'Tropical', icon: 'sun' },
+    { value: 'deserts', label: 'Deserts', icon: 'sun-plant-wilt' },
+    { value: 'golfing', label: 'Golfing', icon: 'golf-ball-tee' },
+    { value: 'skiing', label: 'Skiing', icon: 'person-skiing' },
+    { value: 'houseboats', label: 'Houseboats', icon: 'ship' }
+  ];
+
+  const placeTypeOptions = [
+    {
+      value: 'entire_place',
+      title: 'An entire place',
+      desc: 'Guests have the whole property to themselves.',
+      icon: 'house'
+    },
+    {
+      value: 'private_room',
+      title: 'A room',
+      desc: 'Guests have their own private room in a home, plus access to shared spaces.',
+      icon: 'door-open'
+    },
+    {
+      value: 'shared_room',
+      title: 'A shared room in a hostel',
+      desc: 'Guests sleep in a shared room or dorm with friendly common areas.',
+      icon: 'people-roof'
+    }
+  ];
+
+  const amenityOptions = [
+    { value: 'Wi-Fi', label: 'Wi-Fi', desc: 'Reliable internet access', icon: 'wifi' },
+    { value: 'Air conditioning', label: 'Air conditioning', desc: 'Cool & comfortable rooms', icon: 'snowflake' },
+    { value: 'Television', label: 'TV', desc: 'Smart or cable TV', icon: 'tv' },
+    { value: 'Kitchen', label: 'Kitchen', desc: 'Space to cook meals', icon: 'kitchen-set' },
+    { value: 'Washing machine', label: 'Washing machine', desc: 'In-unit laundry access', icon: 'shirt' },
+    { value: 'Free parking', label: 'Free parking', desc: 'On-premises or nearby', icon: 'car' },
+    { value: 'Swimming pool', label: 'Swimming pool', desc: 'Private or shared pool', icon: 'person-swimming' },
+    { value: 'Balcony', label: 'Balcony', desc: 'Outdoor seating & view', icon: 'mountain-sun' },
+    { value: 'Garden', label: 'Garden', desc: 'Open green space', icon: 'seedling' },
+    { value: 'Dedicated workspace', label: 'Workspace', desc: 'Desk for remote work', icon: 'laptop' },
+    { value: 'Heating', label: 'Heating', desc: 'Room heater or fireplace', icon: 'temperature-high' },
+    { value: 'Hot water', label: 'Hot water', desc: 'Geyser or solar heater', icon: 'hot-tub-person' },
+    { value: 'Fridge', label: 'Fridge', desc: 'Keep food & drinks cool', icon: 'temperature-arrow-down' },
+    { value: 'Essentials', label: 'Essentials', desc: 'Towels, sheets & soap', icon: 'pump-soap' },
+    { value: 'Pet-friendly', label: 'Pet-friendly', desc: 'Pets welcome on request', icon: 'paw' }
+  ];
+
+  const photoSections = [
+    {
+      key: 'cover',
+      inputId: 'coverImage',
+      inputName: 'listing[coverImage]',
+      title: 'Cover Image',
+      badge: 'Mandatory',
+      badgeClass: 'hb-badge-required',
+      icon: 'star',
+      hint: 'Upload 1 to 10 photos of your exterior or best room. Choose which photo appears as the primary cover on HomeBound cards.',
+      required: true,
+      allowPrimary: true
+    },
+    {
+      key: 'kitchen',
+      inputId: 'kitchenImages',
+      inputName: 'listing[kitchenImages]',
+      title: 'Kitchen Photos',
+      badge: 'Optional',
+      badgeClass: 'hb-badge-optional',
+      icon: 'kitchen-set',
+      hint: 'Show cooking space, dining area, fridge, or utensils (1 to 10 photos).',
+      required: false,
+      allowPrimary: false
+    },
+    {
+      key: 'bathroom',
+      inputId: 'bathroomImages',
+      inputName: 'listing[bathroomImages]',
+      title: 'Bathroom Photos',
+      badge: 'Optional',
+      badgeClass: 'hb-badge-optional',
+      icon: 'bath',
+      hint: 'Highlight clean washrooms, showers, bathtubs, or vanity areas (1 to 10 photos).',
+      required: false,
+      allowPrimary: false
+    },
+    {
+      key: 'bedroom',
+      inputId: 'bedroomImages',
+      inputName: 'listing[bedroomImages]',
+      title: 'Bedroom Photos',
+      badge: 'Optional',
+      badgeClass: 'hb-badge-optional',
+      icon: 'bed',
+      hint: 'Show beds, lighting, wardrobes, and sleeping spaces (1 to 10 photos).',
+      required: false,
+      allowPrimary: false
+    },
+    {
+      key: 'others',
+      inputId: 'otherImages',
+      inputName: 'listing[otherImages]',
+      title: 'Other Property Photos',
+      badge: 'Optional',
+      badgeClass: 'hb-badge-optional',
+      icon: 'images',
+      hint: 'Bedrooms, living room, balcony, garden, pool, surroundings, or special features (1 to 10 photos).',
+      required: false,
+      allowPrimary: false
+    }
+  ];
+%>
+
+<div class="hb-list-page">
+  <div class="container hb-list-container py-3 py-md-4">
+    <!-- Compact Hero Header -->
+    <div class="hb-list-hero mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <span class="hb-list-eyebrow">
+            <i class="fa-solid fa-house-circle-check me-1"></i>Host on HomeBound
+          </span>
+          <h1 class="fw-bold mb-0 hb-list-title">List Your Home</h1>
         </div>
+        <a href="/explore" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 flex-shrink-0">
+          <i class="fa-solid fa-arrow-left me-1"></i>Back to Explore
+        </a>
+      </div>
 
-        <div class="mb-3">
-          <label for="description" class="form-label fw-semibold">Description</label>
-          <textarea id="description" name="listing[description]" rows="3" class="form-control" placeholder="Describe what makes your place special..." required></textarea>
-          <div class="invalid-feedback">Please enter a short description.</div>
-        </div>
-
-        <!-- Property Gallery by Section -->
-        <div class="card rounded-4 p-3 p-md-4 mb-4 border">
-          <h5 class="fw-bold mb-1"><i class="fa-regular fa-images text-danger me-2"></i>Upload Property Photos</h5>
-          <p class="text-muted small mb-3">Upload 1 to 10 JPG or PNG photos per section. Cover Image is required; Kitchen, Bathroom, and Others are optional.</p>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label for="coverImage" class="form-label fw-semibold">Cover Image <span class="text-danger">*</span></label>
-              <input id="coverImage" name="listing[coverImage]" type="file" class="form-control" accept="image/png,image/jpeg" multiple required />
-              <div class="form-text">1 to 10 photos (main exterior/rooms).</div>
-              <div class="invalid-feedback">Please upload at least one Cover Image (JPG or PNG).</div>
-            </div>
-            <div class="col-md-6">
-              <label for="kitchenImages" class="form-label fw-semibold">Kitchen <span class="text-muted fw-normal small">(Optional)</span></label>
-              <input id="kitchenImages" name="listing[kitchenImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple />
-              <div class="form-text">Up to 10 kitchen photos.</div>
-            </div>
-            <div class="col-md-6">
-              <label for="bathroomImages" class="form-label fw-semibold">Bathroom <span class="text-muted fw-normal small">(Optional)</span></label>
-              <input id="bathroomImages" name="listing[bathroomImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple />
-              <div class="form-text">Up to 10 bathroom photos.</div>
-            </div>
-            <div class="col-md-6">
-              <label for="otherImages" class="form-label fw-semibold">Others <span class="text-muted fw-normal small">(Optional)</span></label>
-              <input id="otherImages" name="listing[otherImages]" type="file" class="form-control" accept="image/png,image/jpeg" multiple />
-              <div class="form-text">Up to 10 scenic views, balconies, or amenities.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Owner Payment QR Code Upload Field (Optional) -->
-        <div class="mb-3">
-          <label for="qrCode" class="form-label fw-semibold text-primary">Upload Your Payment Scanner/QR Code (Optional)</label>
-          <input id="qrCode" name="listing[qrCode]" type="file" class="form-control" accept="image/png,image/jpeg" />
-          <div class="form-text">GPay/PhonePe/Paytm QR image. A default HomeBound demo QR is used if left blank.</div>
-        </div>
-
-        <div class="row">
-          <div class="mb-3 col-md-4">
-            <label for="price" class="form-label fw-semibold">Price per night (₹)</label>
-            <input id="price" name="listing[price]" placeholder="1200" type="number" min="0" class="form-control" required />
-            <div class="invalid-feedback">Please enter a valid price.</div>
-          </div>
-
-          <div class="mb-3 col-md-8">
-            <label for="country" class="form-label fw-semibold">Country</label>
-            <input id="country" name="listing[country]" placeholder="India" type="text" class="form-control" required />
-            <div class="invalid-feedback">Please enter the country.</div>
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <label for="location" class="form-label fw-semibold">Location</label>
-          <input id="location" name="listing[location]" placeholder="Goa" type="text" class="form-control" required />
-          <div class="invalid-feedback">Please enter the city or area.</div>
-        </div>
-
-        <div class="mb-4">
-          <label for="category" class="form-label fw-semibold">Category</label>
-          <select id="category" name="listing[category]" class="form-select" required>
-            <option value="trending">Trending</option>
-            <option value="rooms">Rooms</option>
-            <option value="iconic cities">Iconic Cities</option>
-            <option value="mountains">Mountains</option>
-            <option value="castles">Castles</option>
-            <option value="pools">Amazing Pools</option>
-            <option value="camping">Camping</option>
-            <option value="farms">Farms</option>
-            <option value="domes">Domes</option>
-            <option value="arctic">Arctic</option>
-            <option value="boats">Boats</option>
-            <option value="beach">Beachfront</option>
-            <option value="islands">Islands</option>
-            <option value="tropical">Tropical</option>
-            <option value="deserts">Deserts</option>
-            <option value="golfing">Golfing</option>
-            <option value="skiing">Skiing</option>
-            <option value="houseboats">Houseboats</option>
-          </select>
-        </div>
-
-        <button class="btn hb-btn-primary rounded-pill px-4 py-2 mb-3">Add Listing</button>
-      </form>
+      <!-- Scrollable Section Quick-Jump Pills -->
+      <nav class="hb-section-nav d-flex gap-2 overflow-auto flex-nowrap mt-3 pb-1" aria-label="Listing form sections">
+        <a href="#sec-basics" class="hb-sec-chip">1. Basics</a>
+        <a href="#sec-category" class="hb-sec-chip">2. Category</a>
+        <a href="#sec-place-type" class="hb-sec-chip">3. Place Type</a>
+        <a href="#sec-amenities" class="hb-sec-chip">4. Amenities</a>
+        <a href="#sec-photos" class="hb-sec-chip">5. Photos</a>
+        <a href="#sec-pricing" class="hb-sec-chip">6. Price &amp; Location</a>
+        <a href="#sec-payment" class="hb-sec-chip">7. Payment QR</a>
+      </nav>
     </div>
+
+    <form id="listHomeForm" method="POST" action="/listings" enctype="multipart/form-data" novalidate>
+      <input type="hidden" name="primaryCoverIndex" id="primaryCoverIndex" value="0" />
+
+      <!-- Alert Banner for Validation Errors -->
+      <div id="formErrorBanner" class="alert alert-danger rounded-4 d-none mb-4 border-0 shadow-sm" role="alert">
+        <div class="d-flex align-items-start gap-2">
+          <i class="fa-solid fa-circle-exclamation mt-1"></i>
+          <div>
+            <strong class="d-block">Please fix a few required details before publishing:</strong>
+            <ul id="formErrorList" class="mb-0 mt-1 small ps-3"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: Property Information (Compact + Auto-expanding Description) -->
+      <section id="sec-basics" class="hb-list-card mb-3">
+        <div class="hb-list-card-head">
+          <span class="hb-step-num">1</span>
+          <div>
+            <h2 class="hb-list-card-title">Property Information</h2>
+            <p class="hb-list-card-desc">Add a concise title and a helpful description of your space.</p>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="title" class="form-label hb-label mb-0">Property Title <span class="text-danger">*</span></label>
+              <span class="hb-counter"><span id="titleCharCount">0</span> / 100</span>
+            </div>
+            <input
+              id="title"
+              name="listing[title]"
+              placeholder="e.g., Peaceful Brick Homestay near Sonajhuri Forest"
+              type="text"
+              maxlength="100"
+              class="form-control hb-input"
+              required
+            />
+            <div class="invalid-feedback" id="titleFeedback">Please enter a title (at least 3 characters).</div>
+          </div>
+
+          <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="description" class="form-label hb-label mb-0">Property Description <span class="text-danger">*</span></label>
+              <span class="hb-counter"><span id="descCharCount">0</span> / 2000</span>
+            </div>
+            <textarea
+              id="description"
+              name="listing[description]"
+              rows="2"
+              maxlength="2000"
+              class="form-control hb-input hb-auto-textarea"
+              placeholder="Describe the space, nearby landmarks, atmosphere, room layout, and views..."
+              required
+            ></textarea>
+            <div class="invalid-feedback" id="descFeedback">Please enter a description (at least 10 characters).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Property Category (Reference #1 inspired grid) -->
+      <section id="sec-category" class="hb-list-card mb-4">
+        <div class="hb-list-card-head">
+          <span class="hb-step-num">2</span>
+          <div>
+            <h2 class="hb-list-card-title">Which of these best describes your place? <span class="text-danger">*</span></h2>
+            <p class="hb-list-card-desc">Choose the single category where guests will discover your listing on Explore.</p>
+          </div>
+        </div>
+
+        <input type="hidden" name="listing[category]" id="categoryInput" value="trending" required />
+        <div class="hb-option-grid" id="categoryGrid" role="radiogroup" aria-label="Property category">
+          <% categoryOptions.forEach((cat, idx) => { %>
+            <button
+              type="button"
+              class="hb-select-card <%= idx === 0 ? 'is-selected' : '' %>"
+              data-category="<%= cat.value %>"
+              role="radio"
+              aria-checked="<%= idx === 0 ? 'true' : 'false' %>"
+            >
+              <i class="fa-solid fa-<%= cat.icon %> hb-select-card-icon"></i>
+              <span class="hb-select-card-label"><%= cat.label %></span>
+            </button>
+          <% }) %>
+        </div>
+        <div class="text-danger small mt-2 d-none" id="categoryFeedback">Please select a property category.</div>
+      </section>
+
+      <!-- SECTION 3: Place Type (Reference #2 inspired stacked cards) -->
+      <section id="sec-place-type" class="hb-list-card mb-4">
+        <div class="hb-list-card-head">
+          <span class="hb-step-num">3</span>
+          <div>
+            <h2 class="hb-list-card-title">What type of place will guests have?</h2>
+            <p class="hb-list-card-desc">Let guests know whether they get the entire home or a private/shared room.</p>
+          </div>
+        </div>
+
+        <div class="hb-type-stack" role="radiogroup" aria-label="Type of place">
+          <% placeTypeOptions.forEach((opt, idx) => { %>
+            <label class="hb-type-card <%= idx === 0 ? 'is-selected' : '' %>">
+              <input
+                type="radio"
+                name="listing[placeType]"
+                value="<%= opt.value %>"
+                class="visually-hidden js-place-type-radio"
+                <%= idx === 0 ? 'checked' : '' %>
+              />
+              <div class="hb-type-card-text">
+                <strong class="d-block mb-1"><%= opt.title %></strong>
+                <span class="small text-muted"><%= opt.desc %></span>
+              </div>
+              <div class="hb-type-card-icon">
+                <i class="fa-solid fa-<%= opt.icon %>"></i>
+              </div>
+            </label>
+          <% }) %>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Amenities & Facilities (Reference #3 inspired multi-select grid) -->
+      <section id="sec-amenities" class="hb-list-card mb-4">
+        <div class="hb-list-card-head d-flex flex-wrap justify-content-between align-items-start gap-2 w-100">
+          <div class="d-flex gap-3 align-items-start">
+            <span class="hb-step-num">4</span>
+            <div>
+              <h2 class="hb-list-card-title">Tell guests what your place offers</h2>
+              <p class="hb-list-card-desc">Select only the amenities your property genuinely provides. You can update them anytime.</p>
+            </div>
+          </div>
+          <span class="badge rounded-pill hb-count-pill" id="amenityCountBadge">0 selected</span>
+        </div>
+
+        <div class="hb-amenity-grid">
+          <% amenityOptions.forEach((am) => { %>
+            <label class="hb-amenity-card">
+              <input
+                type="checkbox"
+                name="listing[amenities]"
+                value="<%= am.value %>"
+                class="visually-hidden js-amenity-check"
+              />
+              <span class="hb-amenity-check-dot" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+              <i class="fa-solid fa-<%= am.icon %> hb-amenity-icon"></i>
+              <span class="hb-amenity-label"><%= am.label %></span>
+              <small class="hb-amenity-desc"><%= am.desc %></small>
+            </label>
+          <% }) %>
+        </div>
+      </section>
+
+      <!-- SECTION 5: Multi-Category Property Photo Upload (Reference #4 inspired dropzones) -->
+      <section id="sec-photos" class="hb-list-card mb-4">
+        <div class="hb-list-card-head">
+          <span class="hb-step-num">5</span>
+          <div>
+            <h2 class="hb-list-card-title">Upload Property Photos</h2>
+            <p class="hb-list-card-desc">
+              <strong>Cover Image is mandatory</strong> (1–10 photos). Kitchen, Bathroom, and Other photos are optional (up to 10 each).
+              Accepted: JPG, JPEG, PNG, WEBP · Max 10 MB per photo.
+            </p>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-4">
+          <% photoSections.forEach((sec) => { %>
+            <div class="hb-photo-section" data-section="<%= sec.key %>" data-max="10" data-required="<%= sec.required ? 'true' : 'false' %>">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <i class="fa-solid fa-<%= sec.icon %> text-danger"></i>
+                  <h3 class="h6 fw-bold mb-0"><%= sec.title %></h3>
+                  <span class="hb-badge <%= sec.badgeClass %>"><%= sec.badge %></span>
+                </div>
+                <span class="small fw-semibold text-muted" id="count-<%= sec.key %>">0 / 10 selected</span>
+              </div>
+              <p class="small text-muted mb-3"><%= sec.hint %></p>
+
+              <!-- Real file input (kept synced via DataTransfer) -->
+              <input
+                id="<%= sec.inputId %>"
+                name="<%= sec.inputName %>"
+                type="file"
+                class="visually-hidden js-section-input"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                multiple
+                data-section="<%= sec.key %>"
+              />
+              <!-- Hidden single-file input for Replace action -->
+              <input
+                type="file"
+                class="visually-hidden js-replace-input"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                data-section="<%= sec.key %>"
+                id="replace-<%= sec.key %>"
+              />
+
+              <!-- Modern Drag & Drop Zone -->
+              <div
+                class="hb-dropzone"
+                data-section="<%= sec.key %>"
+                role="button"
+                tabindex="0"
+                aria-label="Upload <%= sec.title %>"
+              >
+                <div class="hb-dropzone-icon">
+                  <i class="fa-solid fa-camera-retro"></i>
+                </div>
+                <div class="fw-bold mb-1">Drag &amp; drop photos here, or browse</div>
+                <div class="small text-muted mb-3">JPG, JPEG, PNG or WEBP · Max 10 MB each · Up to 10 photos</div>
+                <button type="button" class="btn btn-sm hb-btn-primary rounded-pill px-4 js-browse-btn" data-target="<%= sec.inputId %>">
+                  <i class="fa-solid fa-upload me-1"></i>Choose Photos
+                </button>
+              </div>
+
+              <!-- Error line for this section -->
+              <div class="text-danger small mt-2 d-none" id="error-<%= sec.key %>"></div>
+
+              <!-- Live Preview Grid -->
+              <div class="hb-preview-grid mt-3 d-none" id="preview-<%= sec.key %>"></div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+
+      <!-- SECTION 6: Price Per Night, Searchable Country & Dependent City Dropdown -->
+      <section id="sec-pricing" class="hb-list-card mb-3">
+        <div class="hb-list-card-head">
+          <span class="hb-step-num">6</span>
+          <div>
+            <h2 class="hb-list-card-title">Price &amp; Location</h2>
+            <p class="hb-list-card-desc">Set your nightly rate, then search your country and city.</p>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="price" class="form-label hb-label">Price per night (₹) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text hb-currency-prefix">₹</span>
+              <input
+                id="price"
+                name="listing[price]"
+                placeholder="2500"
+                type="number"
+                min="1"
+                step="1"
+                class="form-control hb-input"
+                required
+              />
+            </div>
+            <div class="form-text hb-helper" id="pricePreviewText">Base rate + 18% GST at checkout.</div>
+            <div class="invalid-feedback d-none" id="priceFeedback">Enter a valid positive price.</div>
+          </div>
+
+          <!-- Searchable Country Dropdown -->
+          <div class="col-md-4">
+            <label for="countrySearch" class="form-label hb-label">Country <span class="text-danger">*</span></label>
+            <div class="hb-combobox" id="countryCombobox">
+              <input type="hidden" name="listing[country]" id="country" required />
+              <div class="hb-combobox-input-wrap">
+                <i class="fa-solid fa-magnifying-glass hb-combobox-icon"></i>
+                <input
+                  id="countrySearch"
+                  type="text"
+                  class="form-control hb-input hb-combobox-input"
+                  placeholder="Search country..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-autocomplete="list"
+                  aria-controls="countryMenu"
+                />
+                <button type="button" class="hb-combobox-clear d-none" id="countryClearBtn" aria-label="Clear country">&times;</button>
+              </div>
+              <div class="hb-combobox-menu d-none" id="countryMenu" role="listbox"></div>
+            </div>
+            <div class="form-text hb-helper" id="countryHelper">Select a country from the list.</div>
+            <div class="invalid-feedback d-none" id="countryFeedback">Please select a valid country from the dropdown.</div>
+          </div>
+
+          <!-- Dependent Searchable City Dropdown -->
+          <div class="col-md-4">
+            <label for="citySearch" class="form-label hb-label">City <span class="text-danger">*</span></label>
+            <div class="hb-combobox" id="cityCombobox">
+              <input type="hidden" name="listing[location]" id="location" required />
+              <div class="hb-combobox-input-wrap">
+                <i class="fa-solid fa-location-dot hb-combobox-icon"></i>
+                <input
+                  id="citySearch"
+                  type="text"
+                  class="form-control hb-input hb-combobox-input"
+                  placeholder="Select a country first"
+                  autocomplete="off"
+                  disabled
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-autocomplete="list"
+                  aria-controls="cityMenu"
+                />
+                <button type="button" class="hb-combobox-clear d-none" id="cityClearBtn" aria-label="Clear city">&times;</button>
+              </div>
+              <div class="hb-combobox-menu d-none" id="cityMenu" role="listbox"></div>
+            </div>
+            <div class="form-text hb-helper" id="cityHelper">Available after choosing a country.</div>
+            <div class="invalid-feedback d-none" id="locationFeedback">Please select a valid city for the chosen country.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: Payment Scanner / QR Code (Optional) -->
+      <section id="sec-payment" class="hb-list-card mb-4">
+        <div class="hb-list-card-head">
+          <span class="hb-step-num">7</span>
+          <div>
+            <h2 class="hb-list-card-title">Payment Scanner / QR Code <span class="hb-badge hb-badge-optional ms-1">Optional</span></h2>
+            <p class="hb-list-card-desc">Upload your GPay, PhonePe, or Paytm QR code. If left blank, HomeBound uses the default demo QR code.</p>
+          </div>
+        </div>
+
+        <input
+          id="qrCode"
+          name="listing[qrCode]"
+          type="file"
+          class="visually-hidden"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        />
+
+        <div class="hb-qr-box d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="hb-qr-preview" id="qrPreviewWrap">
+              <i class="fa-solid fa-qrcode fs-2 text-muted" id="qrPlaceholderIcon"></i>
+              <img id="qrPreviewImg" src="" alt="Payment QR preview" class="d-none" />
+            </div>
+            <div>
+              <div class="fw-semibold" id="qrFileName">No QR file selected</div>
+              <div class="small text-muted">Supported: JPG, JPEG, PNG, WEBP · Max 10 MB</div>
+              <div class="text-danger small d-none mt-1" id="qrError"></div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="qrBrowseBtn">
+              <i class="fa-solid fa-upload me-1"></i><span id="qrBtnLabel">Choose QR File</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 d-none" id="qrRemoveBtn">
+              <i class="fa-solid fa-trash me-1"></i>Remove
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Publish Bar -->
+      <div class="hb-publish-bar">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="fw-bold" id="publishStatusTitle">Ready to publish your stay?</div>
+            <div class="small text-muted" id="publishStatusSub">Cover photo, title, description, price, country, and location are required.</div>
+          </div>
+          <button type="submit" id="submitListingBtn" class="btn hb-btn-primary rounded-pill px-5 py-3 fs-6 shadow-sm">
+            <span id="submitBtnText"><i class="fa-solid fa-paper-plane me-2"></i>Publish Listing</span>
+            <span id="submitBtnSpinner" class="d-none">
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Uploading &amp; saving...
+            </span>
+          </button>
+        </div>
+      </div>
+    </form>
   </div>
 </div>
+
+<script>
+(function () {
+  const MAX_FILES = 10;
+  const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+  const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+  const form = document.getElementById('listHomeForm');
+  const errorBanner = document.getElementById('formErrorBanner');
+  const errorList = document.getElementById('formErrorList');
+  const submitBtn = document.getElementById('submitListingBtn');
+  const submitBtnText = document.getElementById('submitBtnText');
+  const submitBtnSpinner = document.getElementById('submitBtnSpinner');
+  const primaryCoverInput = document.getElementById('primaryCoverIndex');
+
+  let isSubmitting = false;
+
+  // --- Auto-Expanding Description Textarea + Character Counters ---
+  const titleInput = document.getElementById('title');
+  const descInput = document.getElementById('description');
+  const titleCount = document.getElementById('titleCharCount');
+  const descCount = document.getElementById('descCharCount');
+
+  function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(84, el.scrollHeight)}px`;
+  }
+
+  function updateCounters() {
+    if (titleCount && titleInput) titleCount.textContent = titleInput.value.length;
+    if (descCount && descInput) descCount.textContent = descInput.value.length;
+  }
+  titleInput?.addEventListener('input', updateCounters);
+  descInput?.addEventListener('input', () => {
+    updateCounters();
+    autoResizeTextarea(descInput);
+  });
+  autoResizeTextarea(descInput);
+
+  // --- Searchable Country & Dependent City Dropdowns ---
+  const countryHidden = document.getElementById('country');
+  const countrySearch = document.getElementById('countrySearch');
+  const countryMenu = document.getElementById('countryMenu');
+  const countryClearBtn = document.getElementById('countryClearBtn');
+  const countryFeedback = document.getElementById('countryFeedback');
+
+  const cityHidden = document.getElementById('location');
+  const citySearch = document.getElementById('citySearch');
+  const cityMenu = document.getElementById('cityMenu');
+  const cityClearBtn = document.getElementById('cityClearBtn');
+  const cityHelper = document.getElementById('cityHelper');
+  const cityFeedback = document.getElementById('locationFeedback');
+
+  let selectedCountryIso = '';
+  let countryFetchTimer = null;
+  let cityFetchTimer = null;
+
+  function closeMenu(menu, input) {
+    if (menu) menu.classList.add('d-none');
+    if (input) input.setAttribute('aria-expanded', 'false');
+  }
+
+  function openMenu(menu, input) {
+    if (menu) menu.classList.remove('d-none');
+    if (input) input.setAttribute('aria-expanded', 'true');
+  }
+
+  function resetCity() {
+    cityHidden.value = '';
+    citySearch.value = '';
+    cityClearBtn?.classList.add('d-none');
+    closeMenu(cityMenu, citySearch);
+    if (!selectedCountryIso) {
+      citySearch.disabled = true;
+      citySearch.placeholder = 'Select a country first';
+      if (cityHelper) cityHelper.textContent = 'Available after choosing a country.';
+    } else {
+      citySearch.disabled = false;
+      citySearch.placeholder = `Search city in ${countryHidden.value}...`;
+      if (cityHelper) cityHelper.textContent = `Showing cities in ${countryHidden.value}.`;
+    }
+  }
+
+  async function fetchCountries(query) {
+    countryMenu.innerHTML = '<div class="hb-combobox-empty">Loading countries...</div>';
+    openMenu(countryMenu, countrySearch);
+    try {
+      const res = await fetch(`/listings/api/countries?q=${encodeURIComponent(query || '')}`);
+      const data = await res.json();
+      const list = data.countries || [];
+      if (!list.length) {
+        countryMenu.innerHTML = '<div class="hb-combobox-empty">No matching countries found.</div>';
+        return;
+      }
+      countryMenu.innerHTML = list.map((c) =>
+        `<button type="button" class="hb-combobox-option" role="option" data-name="${c.name}" data-iso="${c.isoCode}">
+          <span>${c.name}</span>
+          <small class="text-muted">${c.isoCode}</small>
+        </button>`
+      ).join('');
+      countryMenu.querySelectorAll('.hb-combobox-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const name = opt.getAttribute('data-name');
+          const iso = opt.getAttribute('data-iso');
+          const changed = selectedCountryIso !== iso;
+          selectedCountryIso = iso;
+          countryHidden.value = name;
+          countrySearch.value = name;
+          countryClearBtn?.classList.remove('d-none');
+          countrySearch.classList.remove('is-invalid');
+          countryFeedback?.classList.add('d-none');
+          closeMenu(countryMenu, countrySearch);
+          if (changed) resetCity();
+        });
+      });
+    } catch {
+      countryMenu.innerHTML = '<div class="hb-combobox-empty text-danger">Unable to load countries right now.</div>';
+    }
+  }
+
+  async function fetchCities(query) {
+    if (!selectedCountryIso) return;
+    cityMenu.innerHTML = '<div class="hb-combobox-empty">Loading cities...</div>';
+    openMenu(cityMenu, citySearch);
+    try {
+      const res = await fetch(`/listings/api/cities?country=${encodeURIComponent(selectedCountryIso)}&q=${encodeURIComponent(query || '')}`);
+      const data = await res.json();
+      const list = data.cities || [];
+      if (!list.length) {
+        cityMenu.innerHTML = `<div class="hb-combobox-empty">No matching cities found in ${countryHidden.value}.</div>`;
+        return;
+      }
+      cityMenu.innerHTML = list.map((name) =>
+        `<button type="button" class="hb-combobox-option" role="option" data-city="${name}">
+          <span>${name}</span>
+        </button>`
+      ).join('');
+      cityMenu.querySelectorAll('.hb-combobox-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const cityName = opt.getAttribute('data-city');
+          cityHidden.value = cityName;
+          citySearch.value = cityName;
+          cityClearBtn?.classList.remove('d-none');
+          citySearch.classList.remove('is-invalid');
+          cityFeedback?.classList.add('d-none');
+          closeMenu(cityMenu, citySearch);
+        });
+      });
+    } catch {
+      cityMenu.innerHTML = '<div class="hb-combobox-empty text-danger">Unable to load cities right now.</div>';
+    }
+  }
+
+  countrySearch?.addEventListener('focus', () => fetchCountries(countrySearch.value));
+  countrySearch?.addEventListener('input', () => {
+    countryHidden.value = '';
+    selectedCountryIso = '';
+    resetCity();
+    countryClearBtn?.classList.toggle('d-none', !countrySearch.value);
+    clearTimeout(countryFetchTimer);
+    countryFetchTimer = setTimeout(() => fetchCountries(countrySearch.value), 120);
+  });
+  countryClearBtn?.addEventListener('click', () => {
+    countryHidden.value = '';
+    countrySearch.value = '';
+    selectedCountryIso = '';
+    countryClearBtn.classList.add('d-none');
+    resetCity();
+    countrySearch.focus();
+  });
+
+  citySearch?.addEventListener('focus', () => {
+    if (selectedCountryIso) fetchCities(citySearch.value);
+  });
+  citySearch?.addEventListener('input', () => {
+    cityHidden.value = '';
+    cityClearBtn?.classList.toggle('d-none', !citySearch.value);
+    clearTimeout(cityFetchTimer);
+    cityFetchTimer = setTimeout(() => fetchCities(citySearch.value), 120);
+  });
+  cityClearBtn?.addEventListener('click', () => {
+    cityHidden.value = '';
+    citySearch.value = '';
+    cityClearBtn.classList.add('d-none');
+    citySearch.focus();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#countryCombobox')) closeMenu(countryMenu, countrySearch);
+    if (!e.target.closest('#cityCombobox')) closeMenu(cityMenu, citySearch);
+  });
+
+  // --- Price GST Live Preview ---
+  const priceInput = document.getElementById('price');
+  const pricePreview = document.getElementById('pricePreviewText');
+  priceInput?.addEventListener('input', () => {
+    const val = Number(priceInput.value);
+    if (val > 0) {
+      const gst = Math.round(val * 0.18);
+      const total = val + gst;
+      pricePreview.innerHTML = `Guest pays <strong>₹${total.toLocaleString('en-IN')}</strong> / night (₹${val.toLocaleString('en-IN')} + ₹${gst.toLocaleString('en-IN')} GST).`;
+    } else {
+      pricePreview.textContent = 'Guests will see base rate + 18% GST at checkout.';
+    }
+  });
+
+  // --- Category Selectable Cards ---
+  const categoryInput = document.getElementById('categoryInput');
+  const categoryCards = document.querySelectorAll('#categoryGrid .hb-select-card');
+  categoryCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      categoryCards.forEach((c) => {
+        c.classList.remove('is-selected');
+        c.setAttribute('aria-checked', 'false');
+      });
+      card.classList.add('is-selected');
+      card.setAttribute('aria-checked', 'true');
+      categoryInput.value = card.getAttribute('data-category');
+      document.getElementById('categoryFeedback')?.classList.add('d-none');
+    });
+  });
+
+  // --- Place Type Radio Cards ---
+  const placeTypeCards = document.querySelectorAll('.hb-type-card');
+  document.querySelectorAll('.js-place-type-radio').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      placeTypeCards.forEach((card) => card.classList.remove('is-selected'));
+      radio.closest('.hb-type-card')?.classList.add('is-selected');
+    });
+  });
+
+  // --- Amenities Multi-Select Cards ---
+  const amenityBadge = document.getElementById('amenityCountBadge');
+  function updateAmenityUI() {
+    let selected = 0;
+    document.querySelectorAll('.js-amenity-check').forEach((chk) => {
+      chk.closest('.hb-amenity-card')?.classList.toggle('is-selected', chk.checked);
+      if (chk.checked) selected++;
+    });
+    if (amenityBadge) amenityBadge.textContent = `${selected} selected`;
+  }
+  document.querySelectorAll('.js-amenity-check').forEach((chk) => {
+    chk.addEventListener('change', updateAmenityUI);
+  });
+
+  // --- Multi-Section Photo Upload Manager ---
+  const sections = ['cover', 'kitchen', 'bathroom', 'bedroom', 'others'];
+  const fileStore = { cover: [], kitchen: [], bathroom: [], bedroom: [], others: [] };
+  let primaryCoverIdx = 0;
+  let pendingReplace = { section: null, index: null };
+
+  function fileKey(file) {
+    return `${file.name}__${file.size}__${file.lastModified}`;
+  }
+
+  function showSectionError(section, msg) {
+    const el = document.getElementById(`error-${section}`);
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.classList.remove('d-none');
+    } else {
+      el.textContent = '';
+      el.classList.add('d-none');
+    }
+  }
+
+  function validateFile(file) {
+    const extOk = /\.(jpe?g|png|webp)$/i.test(file.name);
+    if (!ALLOWED_TYPES.includes(file.type) && !extOk) {
+      return `"${file.name}" is not supported. Please choose JPG, JPEG, PNG, or WEBP.`;
+    }
+    if (file.size > MAX_BYTES) {
+      return `"${file.name}" exceeds the 10 MB size limit.`;
+    }
+    return null;
+  }
+
+  function syncInputFiles(section) {
+    const input = document.querySelector(`.js-section-input[data-section="${section}"]`);
+    if (!input) return;
+    const dt = new DataTransfer();
+    fileStore[section].forEach((f) => dt.items.add(f));
+    input.files = dt.files;
+  }
+
+  function updateReadinessSummary() {
+    const hasCover = fileStore.cover.length > 0;
+    const titleEl = document.getElementById('publishStatusTitle');
+    const subEl = document.getElementById('publishStatusSub');
+    if (!titleEl || !subEl) return;
+    if (hasCover) {
+      titleEl.textContent = `Cover ready (${fileStore.cover.length} cover, ${fileStore.kitchen.length} kitchen, ${fileStore.bathroom.length} bathroom, ${fileStore.bedroom.length} bedroom, ${fileStore.others.length} other)`;
+      subEl.textContent = 'Click Publish Listing when you are happy with your details.';
+    } else {
+      titleEl.textContent = 'Ready to publish your stay?';
+      subEl.textContent = 'Add at least 1 Cover Image plus title, description, price, country, and location.';
+    }
+  }
+
+  function renderSection(section) {
+    const files = fileStore[section];
+    const countEl = document.getElementById(`count-${section}`);
+    const grid = document.getElementById(`preview-${section}`);
+    if (countEl) countEl.textContent = `${files.length} / ${MAX_FILES} selected`;
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    if (files.length === 0) {
+      grid.classList.add('d-none');
+      syncInputFiles(section);
+      updateReadinessSummary();
+      return;
+    }
+
+    if (section === 'cover' && primaryCoverIdx >= files.length) {
+      primaryCoverIdx = 0;
+    }
+    if (section === 'cover' && primaryCoverInput) {
+      primaryCoverInput.value = String(primaryCoverIdx);
+    }
+
+    grid.classList.remove('d-none');
+    files.forEach((file, idx) => {
+      const url = URL.createObjectURL(file);
+      const isPrimary = section === 'cover' && idx === primaryCoverIdx;
+      const card = document.createElement('div');
+      card.className = `hb-preview-card ${isPrimary ? 'is-primary' : ''}`;
+      card.innerHTML = `
+        <div class="hb-preview-thumb">
+          <img src="${url}" alt="${file.name}" />
+          ${isPrimary ? '<span class="hb-primary-tag"><i class="fa-solid fa-star me-1"></i>Primary</span>' : ''}
+        </div>
+        <div class="hb-preview-meta">
+          <span class="hb-preview-name" title="${file.name}">${file.name}</span>
+          <span class="small text-muted">${(file.size / (1024 * 1024)).toFixed(2)} MB</span>
+        </div>
+        <div class="hb-preview-actions">
+          ${section === 'cover' && !isPrimary
+            ? `<button type="button" class="btn btn-sm btn-outline-warning py-0 px-2 js-set-primary" data-idx="${idx}" title="Set as primary cover">Set Primary</button>`
+            : ''}
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 js-replace-btn" data-section="${section}" data-idx="${idx}" title="Replace photo">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 js-remove-btn" data-section="${section}" data-idx="${idx}" title="Remove photo">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `;
+      card.querySelector('img').addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('.js-set-primary').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        primaryCoverIdx = parseInt(btn.getAttribute('data-idx'), 10);
+        renderSection('cover');
+      });
+    });
+
+    grid.querySelectorAll('.js-remove-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.getAttribute('data-section');
+        const i = parseInt(btn.getAttribute('data-idx'), 10);
+        fileStore[s].splice(i, 1);
+        if (s === 'cover') {
+          if (i < primaryCoverIdx) primaryCoverIdx--;
+          if (primaryCoverIdx >= fileStore.cover.length) primaryCoverIdx = 0;
+        }
+        showSectionError(s, '');
+        renderSection(s);
+      });
+    });
+
+    grid.querySelectorAll('.js-replace-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.getAttribute('data-section');
+        const i = parseInt(btn.getAttribute('data-idx'), 10);
+        pendingReplace = { section: s, index: i };
+        document.getElementById(`replace-${s}`)?.click();
+      });
+    });
+
+    syncInputFiles(section);
+    updateReadinessSummary();
+  }
+
+  function addFiles(section, incomingFiles) {
+    showSectionError(section, '');
+    const existingKeys = new Set(fileStore[section].map(fileKey));
+    const errors = [];
+
+    for (const file of incomingFiles) {
+      if (fileStore[section].length >= MAX_FILES) {
+        errors.push(`Maximum ${MAX_FILES} photos allowed for this section.`);
+        break;
+      }
+      const err = validateFile(file);
+      if (err) {
+        errors.push(err);
+        continue;
+      }
+      const key = fileKey(file);
+      if (existingKeys.has(key)) {
+        errors.push(`Skipped duplicate photo "${file.name}".`);
+        continue;
+      }
+      fileStore[section].push(file);
+      existingKeys.add(key);
+    }
+
+    if (errors.length) showSectionError(section, errors.join(' '));
+    renderSection(section);
+  }
+
+  sections.forEach((section) => {
+    const input = document.querySelector(`.js-section-input[data-section="${section}"]`);
+    const replaceInput = document.getElementById(`replace-${section}`);
+    const dropzone = document.querySelector(`.hb-dropzone[data-section="${section}"]`);
+
+    input?.addEventListener('change', () => {
+      if (input.files && input.files.length) {
+        addFiles(section, Array.from(input.files));
+      }
+    });
+
+    replaceInput?.addEventListener('change', () => {
+      if (!replaceInput.files?.length || pendingReplace.section !== section) return;
+      const newFile = replaceInput.files[0];
+      const err = validateFile(newFile);
+      if (err) {
+        showSectionError(section, err);
+      } else {
+        fileStore[section][pendingReplace.index] = newFile;
+        showSectionError(section, '');
+        renderSection(section);
+      }
+      replaceInput.value = '';
+      pendingReplace = { section: null, index: null };
+    });
+
+    if (dropzone && input) {
+      dropzone.addEventListener('click', (e) => {
+        if (!e.target.closest('.js-browse-btn')) input.click();
+      });
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.click();
+        }
+      });
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('is-dragover');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const dropped = e.dataTransfer?.files;
+        if (dropped && dropped.length) addFiles(section, Array.from(dropped));
+      });
+    }
+  });
+
+  document.querySelectorAll('.js-browse-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetId = btn.getAttribute('data-target');
+      document.getElementById(targetId)?.click();
+    });
+  });
+
+  // --- Payment QR Upload Preview / Replace / Remove ---
+  const qrInput = document.getElementById('qrCode');
+  const qrBrowseBtn = document.getElementById('qrBrowseBtn');
+  const qrRemoveBtn = document.getElementById('qrRemoveBtn');
+  const qrBtnLabel = document.getElementById('qrBtnLabel');
+  const qrFileName = document.getElementById('qrFileName');
+  const qrError = document.getElementById('qrError');
+  const qrPreviewImg = document.getElementById('qrPreviewImg');
+  const qrPlaceholderIcon = document.getElementById('qrPlaceholderIcon');
+
+  qrBrowseBtn?.addEventListener('click', () => qrInput?.click());
+  qrInput?.addEventListener('change', () => {
+    qrError.classList.add('d-none');
+    if (!qrInput.files?.length) return;
+    const file = qrInput.files[0];
+    const err = validateFile(file);
+    if (err) {
+      qrError.textContent = err;
+      qrError.classList.remove('d-none');
+      qrInput.value = '';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    qrPreviewImg.src = url;
+    qrPreviewImg.classList.remove('d-none');
+    qrPlaceholderIcon.classList.add('d-none');
+    qrFileName.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+    qrBtnLabel.textContent = 'Replace QR File';
+    qrRemoveBtn.classList.remove('d-none');
+  });
+
+  qrRemoveBtn?.addEventListener('click', () => {
+    qrInput.value = '';
+    qrPreviewImg.src = '';
+    qrPreviewImg.classList.add('d-none');
+    qrPlaceholderIcon.classList.remove('d-none');
+    qrFileName.textContent = 'No QR file selected';
+    qrBtnLabel.textContent = 'Choose QR File';
+    qrRemoveBtn.classList.add('d-none');
+    qrError.classList.add('d-none');
+  });
+
+  // --- Full Form Validation & Double-Submit Guard ---
+  form?.addEventListener('submit', (e) => {
+    if (isSubmitting) {
+      e.preventDefault();
+      return;
+    }
+
+    const errors = [];
+    let firstInvalidEl = null;
+    const priceVal = Number(priceInput?.value);
+    const countryInput = document.getElementById('country');
+    const locationInput = document.getElementById('location');
+    const priceFeedback = document.getElementById('priceFeedback');
+
+    function flag(el, msg) {
+      errors.push(msg);
+      if (!firstInvalidEl) firstInvalidEl = el;
+    }
+
+    if (!titleInput.value.trim() || titleInput.value.trim().length < 3) {
+      titleInput.classList.add('is-invalid');
+      flag(titleInput, 'Property title must be at least 3 characters.');
+    } else {
+      titleInput.classList.remove('is-invalid');
+    }
+
+    if (!descInput.value.trim() || descInput.value.trim().length < 10) {
+      descInput.classList.add('is-invalid');
+      flag(descInput, 'Property description must be at least 10 characters.');
+    } else {
+      descInput.classList.remove('is-invalid');
+    }
+
+    if (!categoryInput.value.trim()) {
+      document.getElementById('categoryFeedback')?.classList.remove('d-none');
+      flag(document.getElementById('sec-category'), 'Please select a property category.');
+    }
+
+    if (fileStore.cover.length === 0) {
+      showSectionError('cover', 'At least 1 Cover Image is required to publish your listing.');
+      flag(document.getElementById('sec-photos'), 'Please upload at least one mandatory Cover Image.');
+    }
+
+    if (!priceInput.value || Number.isNaN(priceVal) || priceVal < 1) {
+      priceInput.classList.add('is-invalid');
+      priceFeedback?.classList.remove('d-none');
+      flag(priceInput, 'Price per night must be a valid positive number.');
+    } else {
+      priceInput.classList.remove('is-invalid');
+      priceFeedback?.classList.add('d-none');
+    }
+
+    if (!countryHidden.value.trim()) {
+      countrySearch.classList.add('is-invalid');
+      countryFeedback?.classList.remove('d-none');
+      countryFeedback?.classList.add('d-block');
+      flag(countrySearch, 'Please select a valid country from the searchable dropdown.');
+    } else {
+      countrySearch.classList.remove('is-invalid');
+      countryFeedback?.classList.add('d-none');
+      countryFeedback?.classList.remove('d-block');
+    }
+
+    if (!cityHidden.value.trim()) {
+      citySearch.classList.add('is-invalid');
+      cityFeedback?.classList.remove('d-none');
+      cityFeedback?.classList.add('d-block');
+      flag(citySearch, 'Please select a valid city for the chosen country.');
+    } else {
+      citySearch.classList.remove('is-invalid');
+      cityFeedback?.classList.add('d-none');
+      cityFeedback?.classList.remove('d-block');
+    }
+
+    if (errors.length > 0) {
+      e.preventDefault();
+      errorList.innerHTML = errors.map((msg) => `<li>${msg}</li>`).join('');
+      errorBanner.classList.remove('d-none');
+      errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (firstInvalidEl && typeof firstInvalidEl.focus === 'function') {
+        setTimeout(() => firstInvalidEl.focus({ preventScroll: true }), 400);
+      }
+      return;
+    }
+
+    // Valid! Sync all files one last time and guard against duplicate submissions
+    errorBanner.classList.add('d-none');
+    sections.forEach(syncInputFiles);
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtnText.classList.add('d-none');
+    submitBtnSpinner.classList.remove('d-none');
+  });
+})();
+</script>

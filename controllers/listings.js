@@ -1,6 +1,73 @@
 const Listing = require("../models/listing");
 const { cloudinary, useCloudinary } = require("../cloudConfig.js");
 const Wishlist = require("../models/wishlist");
+const { Country, City } = require("country-state-city");
+
+const ALL_COUNTRIES = Country.getAllCountries().map((c) => ({
+    isoCode: c.isoCode,
+    name: c.name
+}));
+
+const countryByName = new Map(ALL_COUNTRIES.map((c) => [c.name.toLowerCase(), c]));
+const countryByIso = new Map(ALL_COUNTRIES.map((c) => [c.isoCode.toLowerCase(), c]));
+const citiesCache = new Map();
+
+function getCitiesForCountry(isoCode) {
+    if (citiesCache.has(isoCode)) return citiesCache.get(isoCode);
+    const seen = new Set();
+    const list = [];
+    for (const city of City.getCitiesOfCountry(isoCode) || []) {
+        const key = city.name.toLowerCase();
+        if (!seen.has(key)) {
+            seen.add(key);
+            list.push(city.name);
+        }
+    }
+    list.sort((a, b) => a.localeCompare(b));
+    citiesCache.set(isoCode, list);
+    return list;
+}
+
+// Geo API: Searchable Countries
+module.exports.getCountries = (req, res) => {
+    const q = (req.query.q || "").trim().toLowerCase();
+    let results = ALL_COUNTRIES;
+    if (q) {
+        const starts = [];
+        const contains = [];
+        for (const c of ALL_COUNTRIES) {
+            const nameL = c.name.toLowerCase();
+            const isoL = c.isoCode.toLowerCase();
+            if (nameL.startsWith(q) || isoL.startsWith(q)) starts.push(c);
+            else if (nameL.includes(q)) contains.push(c);
+        }
+        results = [...starts, ...contains];
+    }
+    res.json({ countries: results.slice(0, 60), total: results.length });
+};
+
+// Geo API: Dynamic Dependent Cities for Selected Country
+module.exports.getCities = (req, res) => {
+    const rawCountry = (req.query.country || "").trim().toLowerCase();
+    if (!rawCountry) return res.json({ cities: [], total: 0 });
+    const countryObj = countryByIso.get(rawCountry) || countryByName.get(rawCountry);
+    if (!countryObj) return res.json({ cities: [], total: 0 });
+
+    const allCities = getCitiesForCountry(countryObj.isoCode);
+    const q = (req.query.q || "").trim().toLowerCase();
+    let results = allCities;
+    if (q) {
+        const starts = [];
+        const contains = [];
+        for (const name of allCities) {
+            const lower = name.toLowerCase();
+            if (lower.startsWith(q)) starts.push(name);
+            else if (lower.includes(q)) contains.push(name);
+        }
+        results = [...starts, ...contains];
+    }
+    res.json({ country: countryObj.name, isoCode: countryObj.isoCode, cities: results.slice(0, 80), total: results.length });
+};
 
 async function uploadFile(file) {
     const localImage = { url: `/uploads/${file.filename}`, filename: file.filename };
@@ -145,30 +212,51 @@ async function uploadSectionFiles(files, section) {
 // 4. Create Listing Controller
 module.exports.createListing = async (req, res) => {
     // Sanitize listing data to only allow fields we want
-    const { title, description, location, country, price, category } = req.body.listing;
+    const { title, description, location, country, price, category, placeType, amenities } = req.body.listing;
 
-    const coverFiles = (req.files && (req.files['listing[coverImage]'] || req.files['listing[image]'])) || [];
-    if (!coverFiles.length) {
+    const rawCoverFiles = (req.files && (req.files['listing[coverImage]'] || req.files['listing[image]'])) || [];
+    if (!rawCoverFiles.length) {
         req.flash("error", "Please upload at least one Cover Image.");
         return res.redirect("/listings/new");
     }
 
+    // Reorder cover files so the chosen primary cover image is stored first
+    const coverFiles = [...rawCoverFiles];
+    const requestedPrimary = parseInt(req.body.primaryCoverIndex, 10);
+    if (!Number.isNaN(requestedPrimary) && requestedPrimary > 0 && requestedPrimary < coverFiles.length) {
+        const [primaryFile] = coverFiles.splice(requestedPrimary, 1);
+        coverFiles.unshift(primaryFile);
+    }
+
+    // Normalize amenities into a clean string array
+    const normalizedAmenities = amenities
+        ? (Array.isArray(amenities) ? amenities : [amenities])
+            .map((item) => String(item).trim())
+            .filter(Boolean)
+        : [];
+
+    const validPlaceTypes = ["entire_place", "private_room", "shared_room"];
+    const safePlaceType = validPlaceTypes.includes(placeType) ? placeType : "entire_place";
+
     const newListing = new Listing({
-        title,
-        description,
-        location,
-        country,
-        price,
-        category
+        title: title.trim(),
+        description: description.trim(),
+        location: location.trim(),
+        country: country.trim(),
+        price: Number(price),
+        category,
+        placeType: safePlaceType,
+        amenities: normalizedAmenities
     });
 
     newListing.owner = req.user._id;
 
-    // Upload Property Photos by Section (Cover required, Kitchen/Bathroom/Others optional, 1-10 each)
-    const [coverUploaded, kitchenUploaded, bathroomUploaded, otherUploaded] = await Promise.all([
+    // Upload Property Photos by Section (Cover required; Kitchen, Bathroom, Bedroom, Others optional, 1-10 each)
+    const [coverUploaded, kitchenUploaded, bathroomUploaded, bedroomUploaded, otherUploaded] = await Promise.all([
         uploadSectionFiles(coverFiles, "Cover"),
         uploadSectionFiles(req.files?.['listing[kitchenImages]'], "Kitchen"),
         uploadSectionFiles(req.files?.['listing[bathroomImages]'], "Bathroom"),
+        uploadSectionFiles(req.files?.['listing[bedroomImages]'], "Bedroom"),
         uploadSectionFiles(req.files?.['listing[otherImages]'], "Others")
     ]);
 
@@ -176,6 +264,7 @@ module.exports.createListing = async (req, res) => {
         ...coverUploaded,
         ...kitchenUploaded,
         ...bathroomUploaded,
+        ...bedroomUploaded,
         ...otherUploaded
     ];
     newListing.image = newListing.images[0];
@@ -296,15 +385,16 @@ module.exports.updateListing = async (req, res) => {
         galleryImages = [...coverUploads, ...galleryImages];
     }
 
-    // Append optional Kitchen, Bathroom, Others, or legacy extra images
-    const [kitchenUploads, bathroomUploads, otherUploads, legacyUploads] = await Promise.all([
+    // Append optional Kitchen, Bathroom, Bedroom, Others, or legacy extra images
+    const [kitchenUploads, bathroomUploads, bedroomUploads, otherUploads, legacyUploads] = await Promise.all([
         uploadSectionFiles(req.files?.['listing[kitchenImages]'], "Kitchen"),
         uploadSectionFiles(req.files?.['listing[bathroomImages]'], "Bathroom"),
+        uploadSectionFiles(req.files?.['listing[bedroomImages]'], "Bedroom"),
         uploadSectionFiles(req.files?.['listing[otherImages]'], "Others"),
         uploadSectionFiles(req.files?.['listing[image]'], "Others")
     ]);
 
-    galleryImages.push(...kitchenUploads, ...bathroomUploads, ...otherUploads, ...legacyUploads);
+    galleryImages.push(...kitchenUploads, ...bathroomUploads, ...bedroomUploads, ...otherUploads, ...legacyUploads);
 
     listing.images = galleryImages;
     listing.image = galleryImages[0] || { url: "", filename: "" };

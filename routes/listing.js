@@ -11,13 +11,14 @@ const upload = multer({
     storage,
     limits: { fileSize: 10 * 1024 * 1024 },
     fileFilter: (req, file, callback) => {
-        if (["image/jpeg", "image/png"].includes(file.mimetype)) return callback(null, true);
-        callback(new Error("Please upload a JPG, JPEG, or PNG image."));
+        if (["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.mimetype)) return callback(null, true);
+        callback(new Error("Please upload a JPG, JPEG, PNG, or WEBP image."));
     },
 }).fields([
     { name: 'listing[coverImage]', maxCount: 10 },
     { name: 'listing[kitchenImages]', maxCount: 10 },
     { name: 'listing[bathroomImages]', maxCount: 10 },
+    { name: 'listing[bedroomImages]', maxCount: 10 },
     { name: 'listing[otherImages]', maxCount: 10 },
     { name: 'listing[image]', maxCount: 10 },
     { name: 'listing[qrCode]', maxCount: 1 }
@@ -44,6 +45,10 @@ router
         validateListing, 
         wrapAsync(listingController.createListing)
     );
+
+// 1.5 Geo Lookup Endpoints (Countries & Dependent Cities)
+router.get("/api/countries", listingController.getCountries);
+router.get("/api/cities", listingController.getCities);
 
 // 2. New Route
 router.get("/new", isLoggedIn, listingController.renderNewForm);
