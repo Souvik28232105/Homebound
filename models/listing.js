@@ -38,6 +38,15 @@ const listingSchema = new Schema({
     type: String,
     enum: ['trending', 'rooms', 'iconic cities', 'mountains', 'castles', 'pools', 'camping', 'farms', 'domes', 'arctic', 'boats', 'beach', 'islands', 'tropical', 'deserts', 'golfing', 'skiing', 'houseboats']
   },
+  placeType: {
+    type: String,
+    enum: ['entire_place', 'private_room', 'shared_room'],
+    default: 'entire_place'
+  },
+  amenities: {
+    type: [String],
+    default: []
+  },
   geometry: {
     type: {
       type: String,
