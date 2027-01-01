@@ -1422,3 +1422,351 @@ body:has(.hb-spatial-landing) .hb-footer .fw-bold {
         max-width: 125px;
     }
 }
+
+/* ==========================================================================
+   LIGHT MODE — Warm Ivory & Burnished Bronze Luxury Theme
+   Scoped strictly to html[data-theme="light"] on the landing page.
+   ========================================================================== */
+html[data-theme="light"] {
+    --hbl-bg: #faf8f5;
+    --hbl-bg-elev: #ffffff;
+    --hbl-surface: rgba(255, 255, 255, 0.92);
+    --hbl-surface-strong: #ffffff;
+    --hbl-glass: rgba(26, 22, 18, 0.05);
+    --hbl-glass-hover: rgba(26, 22, 18, 0.09);
+    --hbl-border: rgba(26, 22, 18, 0.12);
+    --hbl-border-bright: rgba(26, 22, 18, 0.24);
+    --hbl-text: #1a1612;
+    --hbl-text-soft: #4e473f;
+    --hbl-text-muted: #766d63;
+    --hbl-bronze: #a86b2d;
+    --hbl-bronze-soft: rgba(168, 107, 45, 0.12);
+    --hbl-shadow-deep: 0 24px 60px rgba(26, 22, 18, 0.14);
+    --hbl-shadow-card: 0 12px 32px rgba(26, 22, 18, 0.08);
+}
+
+/* Light Floating Navbar */
+html[data-theme="light"] body.hb-is-landing .hb-navbar,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(26, 22, 18, 0.12);
+    box-shadow: 0 10px 28px rgba(26, 22, 18, 0.08);
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar.is-scrolled,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar.is-scrolled {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(26, 22, 18, 0.16);
+    box-shadow: 0 14px 36px rgba(26, 22, 18, 0.12);
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .homebound-name,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .homebound-name {
+    color: #1a1612 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .homebound-tagline,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .homebound-tagline {
+    color: #6b6258 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-nav-pill,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-nav-pill {
+    color: #2b251f !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-nav-pill:hover,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-nav-pill:hover {
+    background: rgba(26, 22, 18, 0.06);
+    color: #fe424d !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-search-form,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-search-form {
+    background: #f5f2ed;
+    border-color: rgba(26, 22, 18, 0.12);
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-search-form:focus-within,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-search-form:focus-within {
+    background: #ffffff;
+    border-color: rgba(254, 66, 77, 0.55);
+    box-shadow: 0 0 0 3px rgba(254, 66, 77, 0.14);
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-search-input,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-search-input {
+    color: #1a1612 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-search-input::placeholder,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-search-input::placeholder {
+    color: #766d63 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-search-form > i,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-search-form > i {
+    color: #6b6258 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .account-menu-btn,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .account-menu-btn {
+    background: #ffffff;
+    border-color: rgba(26, 22, 18, 0.16) !important;
+    color: #1a1612;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .theme-toggle-btn,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .theme-toggle-btn {
+    background: #f5f2ed;
+    border-color: rgba(26, 22, 18, 0.14);
+    color: #334155;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .navbar-toggler,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .navbar-toggler {
+    color: #1a1612 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-suggest-dropdown,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-suggest-dropdown,
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-dropdown-menu,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-dropdown-menu {
+    background: #ffffff !important;
+    border: 1px solid rgba(26, 22, 18, 0.12) !important;
+    color: #1a1612 !important;
+    box-shadow: 0 20px 48px rgba(26, 22, 18, 0.14) !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-suggest-item,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-suggest-item,
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-dropdown-menu .dropdown-item,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-dropdown-menu .dropdown-item {
+    color: #1a1612 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-suggest-item small,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-suggest-item small,
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-suggest-dropdown .text-muted,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-suggest-dropdown .text-muted {
+    color: #766d63 !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-suggest-item:hover,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-suggest-item:hover,
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-dropdown-menu .dropdown-item:hover,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-dropdown-menu .dropdown-item:hover {
+    background: #f5f2ed !important;
+    color: #fe424d !important;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-navbar .hb-suggest-icon,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-navbar .hb-suggest-icon {
+    background: #f5f2ed;
+}
+
+/* Light Left Quick-Dock */
+html[data-theme="light"] .hbl-side-dock {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(26, 22, 18, 0.14);
+    box-shadow: 0 12px 32px rgba(26, 22, 18, 0.1);
+}
+
+html[data-theme="light"] .hbl-dock-btn {
+    color: #5b534a;
+}
+
+html[data-theme="light"] .hbl-dock-btn:hover,
+html[data-theme="light"] .hbl-dock-btn.is-active {
+    background: rgba(254, 66, 77, 0.12);
+    color: #fe424d;
+}
+
+html[data-theme="light"] .hbl-dock-btn::after {
+    background: #1a1612;
+    color: #ffffff;
+    border-color: transparent;
+}
+
+/* Light Hero — Keep photo dramatic while blending smoothly into ivory page below */
+html[data-theme="light"] .hbl-hero-bg {
+    filter: brightness(0.72) saturate(1.04);
+}
+
+html[data-theme="light"] .hbl-hero-overlay {
+    background:
+        radial-gradient(ellipse 68% 58% at 50% 38%, rgba(255, 250, 240, 0.18) 0%, transparent 62%),
+        linear-gradient(180deg, rgba(20, 16, 12, 0.5) 0%, rgba(20, 16, 12, 0.28) 52%, rgba(250, 248, 245, 0.96) 100%);
+}
+
+html[data-theme="light"] .hbl-deck-control {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(26, 22, 18, 0.14);
+    box-shadow: 0 14px 36px rgba(26, 22, 18, 0.14);
+}
+
+html[data-theme="light"] .hbl-ctrl-arrow,
+html[data-theme="light"] .hbl-ctrl-heart {
+    border-color: rgba(26, 22, 18, 0.16);
+    background: #f5f2ed;
+    color: #1a1612;
+}
+
+html[data-theme="light"] .hbl-ctrl-arrow:hover {
+    background: #1a1612;
+    color: #ffffff;
+}
+
+html[data-theme="light"] .hbl-ctrl-heart:hover {
+    background: rgba(254, 66, 77, 0.12);
+    border-color: #fe424d;
+    color: #fe424d;
+}
+
+html[data-theme="light"] .hbl-ctrl-title {
+    color: #1a1612;
+}
+
+html[data-theme="light"] .hbl-ctrl-sub {
+    color: #6b6258;
+}
+
+html[data-theme="light"] .hbl-dot {
+    background: rgba(26, 22, 18, 0.22);
+}
+
+html[data-theme="light"] .hbl-dot.is-active {
+    background: #1a1612;
+}
+
+/* Light Section Typography & Dividers */
+html[data-theme="light"] .hbl-heading {
+    color: #1a1612;
+}
+
+html[data-theme="light"] .hbl-divider {
+    background: linear-gradient(90deg, transparent 0%, rgba(26, 22, 18, 0.12) 50%, transparent 100%);
+}
+
+html[data-theme="light"] .hbl-stats-row {
+    border-top-color: rgba(26, 22, 18, 0.12);
+}
+
+html[data-theme="light"] .hbl-btn-glass {
+    background: #ffffff;
+    color: #1a1612 !important;
+    border-color: rgba(26, 22, 18, 0.18);
+    box-shadow: 0 6px 18px rgba(26, 22, 18, 0.06);
+}
+
+html[data-theme="light"] .hbl-btn-glass:hover {
+    background: #f5f2ed;
+    border-color: rgba(26, 22, 18, 0.3);
+}
+
+/* Keep the hero & finale overlay buttons crisp glass-on-photo in light mode */
+html[data-theme="light"] .hbl-hero .hbl-btn-glass,
+html[data-theme="light"] .hbl-finale .hbl-btn-glass,
+html[data-theme="light"] .hbl-modal .hbl-btn-glass {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.36);
+}
+
+html[data-theme="light"] .hbl-hero .hbl-btn-glass:hover,
+html[data-theme="light"] .hbl-finale .hbl-btn-glass:hover,
+html[data-theme="light"] .hbl-modal .hbl-btn-glass:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+/* Light Cards: Featured Stays, Pillars, Steps */
+html[data-theme="light"] .hbl-stay-card {
+    background: #ffffff;
+    border-color: rgba(26, 22, 18, 0.1);
+    box-shadow: 0 10px 28px rgba(26, 22, 18, 0.07);
+}
+
+html[data-theme="light"] .hbl-stay-card:hover {
+    border-color: rgba(168, 107, 45, 0.45);
+    box-shadow: 0 20px 44px rgba(26, 22, 18, 0.12);
+}
+
+html[data-theme="light"] .hbl-stay-title,
+html[data-theme="light"] .hbl-stay-foot .text-white {
+    color: #1a1612 !important;
+}
+
+html[data-theme="light"] .hbl-stay-foot {
+    border-top-color: rgba(26, 22, 18, 0.08);
+}
+
+html[data-theme="light"] .hbl-pillar-card,
+html[data-theme="light"] .hbl-step-card {
+    background: #ffffff;
+    border-color: rgba(26, 22, 18, 0.1);
+    box-shadow: 0 8px 24px rgba(26, 22, 18, 0.05);
+}
+
+html[data-theme="light"] .hbl-pillar-card:hover,
+html[data-theme="light"] .hbl-step-card:hover {
+    background: #ffffff;
+    border-color: rgba(168, 107, 45, 0.4);
+}
+
+html[data-theme="light"] .hbl-pillar-card .text-white,
+html[data-theme="light"] .hbl-step-card .text-white {
+    color: #1a1612 !important;
+}
+
+/* Light layered media float note */
+html[data-theme="light"] .hbl-glass-float-note {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(26, 22, 18, 0.12);
+    box-shadow: 0 12px 28px rgba(26, 22, 18, 0.12);
+}
+
+html[data-theme="light"] .hbl-glass-float-note .text-white {
+    color: #1a1612 !important;
+}
+
+/* Light Finale CTA preserves crisp white text over dark photo scrim */
+html[data-theme="light"] .hbl-finale .hbl-heading {
+    color: #ffffff;
+}
+
+html[data-theme="light"] .hbl-finale .hbl-eyebrow {
+    color: #e4b57e;
+}
+
+html[data-theme="light"] .hbl-finale .hbl-eyebrow::before {
+    background: #e4b57e;
+}
+
+html[data-theme="light"] .hbl-finale .hbl-lead {
+    color: rgba(248, 245, 240, 0.82);
+}
+
+/* Light Footer */
+html[data-theme="light"] body.hb-is-landing .hb-footer,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-footer {
+    background: #ffffff;
+    border-top: 1px solid rgba(26, 22, 18, 0.1);
+    color: #6b6258;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-footer a,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-footer a {
+    color: #4e473f;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-footer a:hover,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-footer a:hover {
+    color: #fe424d;
+}
+
+html[data-theme="light"] body.hb-is-landing .hb-footer .text-dark,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-footer .text-dark,
+html[data-theme="light"] body.hb-is-landing .hb-footer .fw-bold,
+html[data-theme="light"] body:has(.hb-spatial-landing) .hb-footer .fw-bold {
+    color: #1a1612 !important;
+}
